@@ -10,11 +10,12 @@ como sitio estático, así que funciona en GitHub Pages sin servidor.
 
 ##  Funcionalidades
 
--  Portada a pantalla completa con vídeo de campaña en blanco y negro (sin sonido,
-   con botón de pausa y foto fija si el sistema pide menos movimiento). El titular
-   entra línea a línea.
--  Clic en la foto de un producto: se abre la vista rápida. El nombre lleva a la
-   ficha completa.
+-  Portada a pantalla completa con vídeos y fotos de campaña en blanco y negro que
+   se suceden con un fundido (sin sonido, con botón de pausa, indicador de escena
+   y foto fija si el sistema pide menos movimiento). El titular entra línea a línea.
+-  Vídeo grande de cierre antes del pie, que solo se descarga al llegar a él.
+-  Clic en la foto de un producto: ficha completa. El botón «Vista rápida» abre
+   la ventana con galería sin salir de la página.
 -  Compra por sección: Mujer, Hombre, Relojes, Accesorios y Tecnología.
 -  Lookbook de invierno: 8 fotos en blanco y negro que pasan en horizontal al
    bajar (en móvil se deslizan con el dedo); cada una lleva a su sección.
@@ -89,7 +90,7 @@ Para Vercel no hace falta configurar nada: importa el repositorio y despliega.
 - Productos: [DummyJSON](https://dummyjson.com)
 - Fotografía de campaña y lookbook: varios autores en [Unsplash](https://unsplash.com)
   (los nombres aparecen sobre cada foto y en el pie)
-- Vídeo de portada: cottonbro studio en [Pexels](https://www.pexels.com)
+- Vídeos de portada y cierre: cottonbro studio en [Pexels](https://www.pexels.com)
 - Tipografías: Bodoni Moda y Hanken Grotesk (Google Fonts)
 
 #Imagenes

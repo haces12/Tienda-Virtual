@@ -159,14 +159,25 @@ export const CAMPAIGN = {
   },
 };
 
-/* Vídeo de portada (Pexels, licencia gratuita). Se sirve desde su CDN y,
-   mientras carga o si el sistema pide menos movimiento, se ve el fotograma fijo. */
-export const FILM = {
-  src: 'https://videos.pexels.com/video-files/6539172/6539172-hd_1366_720_25fps.mp4',
-  srcSmall: 'https://videos.pexels.com/video-files/6539172/6539172-sd_960_506_25fps.mp4',
-  poster: 'https://images.pexels.com/videos/6539172/business-business-woman-career-copy-space-6539172.jpeg?auto=compress&w=1600',
+/* Vídeos de campaña (Pexels, licencia gratuita). Se sirven desde su CDN y,
+   mientras cargan o si el sistema pide menos movimiento, se ve el fotograma fijo. */
+export type Film = { src: string; srcSmall: string; poster: string; credit: string };
+
+const pexels = (id: number, slug = `pexels-photo-${id}`): Film => ({
+  src: `https://videos.pexels.com/video-files/${id}/${id}-hd_1366_720_25fps.mp4`,
+  srcSmall: `https://videos.pexels.com/video-files/${id}/${id}-sd_960_506_25fps.mp4`,
+  poster: `https://images.pexels.com/videos/${id}/${slug}.jpeg?auto=compress&w=1600`,
   credit: 'cottonbro studio',
-};
+});
+
+/* Portada: vídeos y fotos que se suceden. Cada vídeo pasa al siguiente al
+   terminar; cada foto se queda unos segundos con un zoom lento. */
+export type Scene =
+  | ({ kind: 'video' } & Film)
+  | { kind: 'image'; src: string; alt: string; credit: string };
+
+/* Vídeo grande del final de la página */
+export const CLOSING_FILM = pexels(8443733);
 
 /* Lookbook de temporada: cada foto lleva a la sección que la inspira */
 export type Look = { id: string; src: string; alt: string; credit: string; title: string; group: Group };
@@ -182,6 +193,14 @@ export const LOOKBOOK: Look[] = [
   { id: 'reloj', src: u('1564859227714-785fc80f4a12'), alt: 'Muñeca de un hombre con reloj de esfera blanca y correa negra', credit: 'Sincerely Media', title: 'Esfera blanca, correa negra', group: 'watches' },
   { id: 'sombrero', src: u('1495462911434-be47104d70fa'), alt: 'Retrato de mujer con sombrero negro de ala ancha sobre fondo negro', credit: 'Luke Braswell', title: 'Ala ancha', group: 'accessories' },
   { id: 'paso', src: u('1637248666519-350550c76c6d'), alt: 'Persona con traje y bolso de mano caminando sobre adoquines', credit: 'Peter Kokhanets', title: 'Traje y adoquín', group: 'men' },
+];
+
+export const SCENES: Scene[] = [
+  { kind: 'video', ...pexels(6539172, 'business-business-woman-career-copy-space-6539172') },
+  { kind: 'image', ...LOOKBOOK.find((l) => l.id === 'abrigo')! },
+  { kind: 'video', ...pexels(8428486) },
+  { kind: 'image', ...CAMPAIGN.accessories },
+  { kind: 'video', ...pexels(7760062) },
 ];
 
 export const unsplash = (src: string, w: number) => `${src}?auto=format&fit=crop&w=${w}&q=80`;

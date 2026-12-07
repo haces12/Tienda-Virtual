@@ -21,18 +21,8 @@ export function ProductCard({ product, feature = false }: { product: Product; fe
       <div
         className={`vitrina rounded-[4px] ${feature ? 'aspect-[4/5] sm:aspect-[16/11] md:aspect-auto md:flex-1 md:min-h-[420px]' : 'aspect-[4/5]'}`}
       >
-        {/* Clic en la foto: abre la vista rápida. Cmd/Ctrl + clic sigue abriendo la ficha en otra pestaña. */}
-        <Link
-          href={href}
-          className="absolute inset-0 block cursor-zoom-in"
-          tabIndex={-1}
-          aria-hidden
-          onClick={(e) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-            e.preventDefault();
-            openQuickView(product);
-          }}
-        >
+        {/* Clic en la foto: ficha completa del producto. La vista rápida va en su propio botón. */}
+        <Link href={href} className="absolute inset-0 block" tabIndex={-1} aria-hidden>
           <Image
             src={first}
             alt=""

@@ -4,6 +4,7 @@ import { Catalog } from "@/components/Catalog";
 import { Lookbook } from "@/components/Lookbook";
 import { EditorialBlocks } from "@/components/EditorialBlocks";
 import { Assurance } from "@/components/Assurance";
+import { ClosingFilm } from "@/components/ClosingFilm";
 
 export default function Home() {
   return (
@@ -16,6 +17,7 @@ export default function Home() {
       <div className="mt-20">
         <Assurance />
       </div>
+      <ClosingFilm />
     </>
   );
 }
