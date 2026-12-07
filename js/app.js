@@ -15,7 +15,8 @@ const CONFIG = {
         "jewelery": 6,
         "electronics": 12
     },
-    categoryOrder: ["women's clothing", "men's clothing", "jewelery", "electronics"]
+    categoryOrder: ["women's clothing", "men's clothing", "jewelery", "electronics"],
+    gridFeatures: [3, 12]               // piezas que ocupan doble espacio en la rejilla editorial
 };
 
 /* --------------------------------------------------------------------------
@@ -79,6 +80,9 @@ const I18N = {
         reviewsLong: (r, n) => `${r} de 5, ${n} reseñas`,
         add: 'Añadir',
         added: 'Añadido',
+        quickView: 'Vista rápida',
+        qtyLine: (n, m) => n > 1 ? `${n} × ${m}` : m,
+        goCheckout: 'Pagar',
         addToBag: 'Añadir a la bolsa',
         addedToBag: 'Añadido a tu bolsa',
         viewBag: 'Ver bolsa',
@@ -166,6 +170,9 @@ const I18N = {
         reviewsLong: (r, n) => `${r} out of 5, ${n} reviews`,
         add: 'Add',
         added: 'Added',
+        quickView: 'Quick view',
+        qtyLine: (n, m) => n > 1 ? `${n} × ${m}` : m,
+        goCheckout: 'Check out',
         addToBag: 'Add to bag',
         addedToBag: 'Added to your bag',
         viewBag: 'View bag',
@@ -214,7 +221,9 @@ const ICON = {
     star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8L12 2.8Z"/></svg>',
     minus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>',
     plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>',
-    close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+    close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>'
 };
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -222,6 +231,57 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 /* Imagen dentro de una vitrina: aparece suavemente al cargar */
 const vitrinaImg = (src, alt = '', eager = false) =>
     `<img src="${esc(src)}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onload="this.classList.add('is-loaded')">`;
+
+/* Revelado al entrar en pantalla: cada lote aparece escalonado, una sola vez */
+const Reveal = {
+    io: null,
+    init() {
+        if (!('IntersectionObserver' in window)) return;
+        this.io = new IntersectionObserver(entries => {
+            const visible = entries.filter(e => e.isIntersecting).map(e => e.target);
+            visible.forEach((el, i) => {
+                // Retrasos que se acortan: el lote se lee como un solo gesto
+                el.style.setProperty('--reveal-delay', `${Math.round(i * 70 * Math.pow(0.88, i))}ms`);
+                el.classList.add('is-in');
+                this.io.unobserve(el);
+            });
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    },
+    observe(root = document) {
+        root.querySelectorAll('[data-reveal]:not(.is-in)').forEach(el => {
+            if (this.io) this.io.observe(el);
+            else el.classList.add('is-in');
+        });
+    }
+};
+
+/* La pieza viaja de su vitrina a la bolsa: confirma dónde quedó */
+function flyToBag(img) {
+    const bag = document.getElementById('cartIcon');
+    if (!img || !img.complete || prefersReducedMotion()) return;
+    const from = img.getBoundingClientRect();
+    const to = bag.getBoundingClientRect();
+    if (!from.width) return;
+
+    const ghost = img.cloneNode();
+    ghost.removeAttribute('loading');
+    ghost.className = 'fly-ghost';
+    Object.assign(ghost.style, {
+        left: `${from.left}px`, top: `${from.top}px`,
+        width: `${from.width}px`, height: `${from.height}px`
+    });
+    document.body.appendChild(ghost);
+
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    const scale = Math.max(28 / from.width, 0.08);
+    ghost.animate([
+        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+        { transform: `translate(${dx * 0.55}px, ${dy * 0.35 - 40}px) scale(${(1 + scale) / 2.4})`, opacity: 1, offset: 0.55 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, opacity: 0.2 }
+    ], { duration: 720, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' })
+        .finished.then(() => ghost.remove());
+}
 
 /* Cierra un <dialog> con su animación de salida */
 function closeDialog(dialog) {
@@ -240,20 +300,54 @@ function closeDialog(dialog) {
 
 const Toast = {
     region: null,
-    show(message, action) {
-        this.region ??= document.getElementById('toastRegion');
-        this.region.querySelectorAll('.toast').forEach(el => this.dismiss(el));
+    duration: 4500,
 
+    // Aviso corto con una acción opcional (p. ej. «Deshacer»)
+    show(message, action) {
         const el = document.createElement('div');
-        el.className = 'toast';
-        el.innerHTML = `<span>${esc(message)}</span>`;
+        el.className = 'toast toast--note';
+        el.innerHTML = `<p>${esc(message)}</p>`;
         if (action) {
             const btn = document.createElement('button');
             btn.type = 'button';
+            btn.className = 'toast__link';
             btn.textContent = action.label;
             btn.addEventListener('click', () => { action.onClick(); this.dismiss(el); });
             el.appendChild(btn);
         }
+        this.mount(el);
+    },
+
+    // Tarjeta de «añadido a tu bolsa» con la pieza, su precio y dos salidas
+    added(product, qty, { onView, onCheckout }) {
+        const el = document.createElement('div');
+        el.className = 'toast toast--added';
+        el.innerHTML = `
+            <span class="vitrina toast__thumb">${vitrinaImg(product.image)}</span>
+            <div class="toast__info">
+                <p class="toast__eyebrow">${ICON.check}${esc(t('addedToBag'))}</p>
+                <p class="toast__title">${esc(product.title)}</p>
+                <p class="toast__price">${esc(t('qtyLine', qty, money(product.price)))}</p>
+            </div>
+            <div class="toast__actions">
+                <button type="button" class="btn btn--quiet" data-toast="view">${esc(t('viewBag'))}</button>
+                <button type="button" class="btn btn--solid" data-toast="checkout">${esc(t('goCheckout'))}</button>
+            </div>
+            <button type="button" class="icon-btn toast__close" aria-label="${esc(t('close'))}">${ICON.close}</button>
+            <span class="toast__timer" aria-hidden="true"></span>`;
+        el.querySelector('[data-toast="view"]').addEventListener('click', () => { this.dismiss(el); onView(); });
+        el.querySelector('[data-toast="checkout"]').addEventListener('click', () => { this.dismiss(el); onCheckout(); });
+        el.querySelector('.toast__close').addEventListener('click', () => this.dismiss(el));
+        this.mount(el);
+    },
+
+    mount(el) {
+        this.region ??= document.getElementById('toastRegion');
+        this.region.querySelectorAll('.toast').forEach(old => this.dismiss(old));
+        el.style.setProperty('--toast-duration', `${this.duration}ms`);
+        // Justo debajo de la cabecera, cerca de la bolsa
+        const headerBottom = document.querySelector('.site-header').getBoundingClientRect().bottom;
+        this.region.style.top = `${Math.max(headerBottom, 0) + 12}px`;
         this.region.appendChild(el);
         // El aviso vive en la capa superior para verse encima de la bolsa o el detalle
         if (this.region.showPopover) {
@@ -261,12 +355,32 @@ const Toast = {
             this.region.showPopover();
         }
 
-        let timer = setTimeout(() => this.dismiss(el), 4000);
-        el.addEventListener('pointerenter', () => clearTimeout(timer));
-        el.addEventListener('pointerleave', () => { timer = setTimeout(() => this.dismiss(el), 2000); });
+        // El tiempo se detiene mientras el cursor está encima o la pestaña está oculta
+        let remaining = this.duration;
+        let started = performance.now();
+        let timer = setTimeout(() => this.dismiss(el), remaining);
+        const pause = () => {
+            clearTimeout(timer);
+            remaining -= performance.now() - started;
+            el.classList.add('is-paused');
+        };
+        const resume = () => {
+            started = performance.now();
+            clearTimeout(timer);
+            timer = setTimeout(() => this.dismiss(el), Math.max(remaining, 1200));
+            el.classList.remove('is-paused');
+        };
+        el.addEventListener('pointerenter', pause);
+        el.addEventListener('pointerleave', resume);
+        el.addEventListener('focusin', pause);
+        el.addEventListener('focusout', resume);
+        const onVisibility = () => (document.hidden ? pause() : resume());
+        document.addEventListener('visibilitychange', onVisibility);
+        el._cleanup = () => { clearTimeout(timer); document.removeEventListener('visibilitychange', onVisibility); };
     },
     dismiss(el) {
         if (el.classList.contains('is-leaving')) return;
+        el._cleanup?.();
         el.classList.add('is-leaving');
         setTimeout(() => {
             el.remove();
@@ -377,8 +491,8 @@ class Cart {
         summary.hidden = empty;
         document.getElementById('cartTitleCount').textContent = empty ? '' : `(${this.count})`;
 
-        list.innerHTML = this.items.map(item => `
-            <li class="cart-item">
+        list.innerHTML = this.items.map((item, i) => `
+            <li class="cart-item" style="--i:${i}" data-id="${item.id}">
                 <div class="vitrina">${vitrinaImg(item.image)}</div>
                 <div>
                     <p class="cart-item__title">${esc(item.title)}</p>
@@ -504,7 +618,7 @@ class Store {
             if (!items.length) return '';
             const cover = items.find(p => p.id === CONFIG.categoryCovers[cat]) || items[0];
             return `
-                <li>
+                <li data-reveal>
                     <button type="button" class="cat-tile" data-nav-category="${esc(cat)}">
                         <span class="vitrina">${vitrinaImg(cover.image)}</span>
                         <span class="placard">
@@ -514,6 +628,7 @@ class Store {
                     </button>
                 </li>`;
         }).join('');
+        Reveal.observe(rail);
     }
 
     ratingHTML(product) {
@@ -538,11 +653,24 @@ class Store {
             return;
         }
 
-        container.innerHTML = this.filteredProducts.map(product => `
-            <article class="card product-card" data-id="${product.id}">
-                <button type="button" class="card__open" data-open="${product.id}" aria-label="${esc(t('viewDetail', product.title))}">
-                    <span class="vitrina">${vitrinaImg(product.image, product.title)}</span>
-                </button>
+        // Sin filtros, algunas piezas ocupan doble espacio: la rejilla se lee como una revista
+        const editorial = !this.currentSearch && !this.currentCategory && !this.currentSort;
+        let featureCount = 0;
+
+        container.innerHTML = this.filteredProducts.map(product => {
+            const feature = editorial && CONFIG.gridFeatures.includes(product.id);
+            const side = feature ? (featureCount++ % 2 === 0 ? 'right' : 'left') : '';
+            return `
+            <article class="card product-card${feature ? ` card--feature card--${side}` : ''}" data-id="${product.id}" data-reveal>
+                <div class="card__media">
+                    <button type="button" class="card__open" data-open="${product.id}" aria-label="${esc(t('viewDetail', product.title))}">
+                        <span class="vitrina">${vitrinaImg(product.image, product.title)}</span>
+                    </button>
+                    <div class="card__actions">
+                        <button type="button" class="card__action" data-open="${product.id}">${ICON.eye}<span>${esc(t('quickView'))}</span></button>
+                        <button type="button" class="card__action card__action--solid btn-add-to-cart" data-id="${product.id}">${esc(t('addToBag'))}</button>
+                    </div>
+                </div>
                 <div class="card__body">
                     <h3 class="card__title">${esc(product.title)}</h3>
                     <p class="card__meta"><span>${esc(categoryName(product.category))}</span>${this.ratingHTML(product)}</p>
@@ -551,8 +679,9 @@ class Store {
                         <button type="button" class="add-btn btn-add-to-cart" data-id="${product.id}">${esc(t('add'))}</button>
                     </div>
                 </div>
-            </article>
-        `).join('');
+            </article>`;
+        }).join('');
+        Reveal.observe(container);
     }
 
     // Detalle de producto
@@ -594,7 +723,25 @@ class Store {
         document.getElementById('orderDone').hidden = true;
         document.getElementById('cartItemsContainer').hidden = false;
         if (this.productDialog.open) this.productDialog.close();
-        if (!this.cartDrawer.open) this.cartDrawer.showModal();
+        if (this.cartDrawer.open) return;
+        this.cartDrawer.classList.add('is-entering');
+        this.cartDrawer.showModal();
+        clearTimeout(this._enterTimer);
+        this._enterTimer = setTimeout(() => this.cartDrawer.classList.remove('is-entering'), 900);
+    }
+
+    goToCheckout() {
+        this.openCart();
+        document.getElementById('checkoutBtn').focus();
+    }
+
+    // Aviso + vuelo a la bolsa al añadir
+    announceAdd(product, qty, img) {
+        flyToBag(img);
+        Toast.added(product, qty, {
+            onView: () => this.openCart(),
+            onCheckout: () => this.goToCheckout()
+        });
     }
 
     closeCart() {
@@ -780,14 +927,18 @@ class Store {
                 const product = findProduct(el.dataset.id);
                 if (!product) return;
                 this.cart.addItem(product);
-                el.textContent = t('added');
-                el.classList.add('is-added');
-                clearTimeout(el._reset);
-                el._reset = setTimeout(() => {
-                    el.textContent = t('add');
-                    el.classList.remove('is-added');
-                }, 1600);
-                Toast.show(t('addedToBag'), { label: t('viewBag'), onClick: () => this.openCart() });
+                const card = el.closest('.card');
+                card?.querySelectorAll('.btn-add-to-cart').forEach(btn => {
+                    const label = btn.classList.contains('add-btn') ? t('add') : t('addToBag');
+                    btn.classList.add('is-added');
+                    btn.innerHTML = `${ICON.check}<span>${esc(t('added'))}</span>`;
+                    clearTimeout(btn._reset);
+                    btn._reset = setTimeout(() => {
+                        btn.textContent = label;
+                        btn.classList.remove('is-added');
+                    }, 1600);
+                });
+                this.announceAdd(product, 1, card?.querySelector('.vitrina img'));
                 return;
             }
 
@@ -804,8 +955,8 @@ class Store {
                 const qty = Number(this.productDialog.querySelector('[data-qty] output').value) || 1;
                 if (!product) return;
                 this.cart.addItem(product, qty);
+                this.announceAdd(product, qty, this.productDialog.querySelector('.vitrina img'));
                 closeDialog(this.productDialog);
-                Toast.show(t('addedToBag'), { label: t('viewBag'), onClick: () => this.openCart() });
                 return;
             }
 
@@ -814,13 +965,13 @@ class Store {
                 const id = Number(el.dataset.id);
                 const item = this.cart.items.find(i => i.id === id);
                 if (!item) return;
-                if (el.matches('.minus') && item.quantity === 1) return this.removeWithUndo(id);
+                if (el.matches('.minus') && item.quantity === 1) return this.removeWithUndo(id, e.detail === 0);
                 this.cart.updateQuantity(id, item.quantity + (el.matches('.plus') ? 1 : -1));
                 document.querySelector(`#cartList .${el.matches('.plus') ? 'plus' : 'minus'}[data-id="${id}"]`)?.focus();
                 return;
             }
 
-            if (el.matches('.remove-item')) return this.removeWithUndo(Number(el.dataset.id));
+            if (el.matches('.remove-item')) return this.removeWithUndo(Number(el.dataset.id), e.detail === 0);
         });
 
         // Cantidad escrita a mano en la bolsa
@@ -832,19 +983,56 @@ class Store {
         });
     }
 
-    removeWithUndo(id) {
+    removeWithUndo(id, fromKeyboard = false) {
+        const row = document.querySelector(`#cartList .cart-item[data-id="${id}"]`);
+        if (row && !prefersReducedMotion()) {
+            row.style.pointerEvents = 'none';
+            row.style.overflow = 'hidden';
+            row.animate(
+                [{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: 'translateX(24px)' }],
+                { duration: 180, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' }
+            ).finished.then(() => {
+                const h = row.offsetHeight;
+                row.animate([{ height: `${h}px` }, { height: '0px', paddingTop: '0px', paddingBottom: '0px' }],
+                    { duration: 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' })
+                    .finished.then(() => this.finishRemove(id, fromKeyboard));
+            });
+            return;
+        }
+        this.finishRemove(id, fromKeyboard);
+    }
+
+    finishRemove(id, fromKeyboard = false) {
         const snapshot = this.cart.removeItem(id);
         if (!snapshot) return;
-        document.getElementById('closeCart').focus();
-        Toast.show(t('removed', snapshot.removed.title.length > 32 ? snapshot.removed.title.slice(0, 30).trim() + '…' : snapshot.removed.title), {
-            label: t('undo'),
-            onClick: () => this.cart.restoreItem(snapshot)
-        });
+        const title = snapshot.removed.title.length > 32 ? snapshot.removed.title.slice(0, 30).trim() + '…' : snapshot.removed.title;
+
+        // Con la bolsa abierta, el «deshacer» ocupa el lugar de la fila quitada
+        if (this.cartDrawer.open) {
+            const list = document.getElementById('cartList');
+            const row = document.createElement('li');
+            row.className = 'cart-undo';
+            row.innerHTML = `<p>${esc(t('removed', title))}</p><button type="button" class="toast__link">${esc(t('undo'))}</button>`;
+            list.insertBefore(row, list.children[snapshot.index] || null);
+            const btn = row.querySelector('button');
+            btn.addEventListener('click', () => this.cart.restoreItem(snapshot));
+            if (fromKeyboard) btn.focus();
+            setTimeout(() => {
+                if (!row.isConnected) return;
+                row.classList.add('is-leaving');
+                setTimeout(() => row.remove(), 240);
+            }, 6000);
+            return;
+        }
+
+        Toast.show(t('removed', title), { label: t('undo'), onClick: () => this.cart.restoreItem(snapshot) });
     }
 }
 
 // Inicializar la tienda
 document.getElementById('year').textContent = new Date().getFullYear();
+Reveal.init();
+Reveal.observe();
 const store = new Store();
 store.setupEventListeners();
 store.applyLanguage();
