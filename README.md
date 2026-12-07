@@ -25,6 +25,10 @@ los productos seleccionados aunque se recargue la página.
 ##  Funcionalidades
 
 -  Portada editorial con un producto destacado.
+-  Rejilla editorial: algunas piezas ocupan doble espacio cuando no hay filtros.
+-  Vista rápida y «Añadir a la bolsa» al pasar el cursor sobre cada producto.
+-  Animaciones de entrada al hacer scroll y la pieza que «vuela» a la bolsa al añadirla.
+-  Aviso de producto añadido con la pieza, su precio y accesos a la bolsa y al pago.
 -  Compra por categoría (Mujer, Hombre, Joyería, Tecnología).
 -  Búsqueda en vivo.
 -  Filtrado por categoría.
