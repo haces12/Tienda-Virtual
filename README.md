@@ -1,87 +1,87 @@
+#  Vitrina, tienda virtual
 
-#  Tienda Virtual
+Tienda en línea de ropa, relojes, accesorios y tecnología hecha con
+**Next.js (App Router)**, **TypeScript**, **Tailwind CSS** y **Motion**.
 
-Aplicación web de comercio electrónico desarrollada con HTML, CSS y
-JavaScript.
-
-El proyecto simula una tienda virtual donde los usuarios pueden consultar
-productos, buscar y filtrar artículos y administrar un carrito de compras.
-
----
-
-##  Descripción
-
-La aplicación obtiene los productos mediante una API externa y los muestra
-dinámicamente en la interfaz.
-
-El usuario puede agregar productos al carrito, modificar cantidades,
-eliminar productos y consultar el total de la compra.
-
-El carrito se mantiene almacenado en `localStorage`, permitiendo conservar
-los productos seleccionados aunque se recargue la página.
+El catálogo (83 productos) se descarga de DummyJSON al compilar y se publica
+como sitio estático, así que funciona en GitHub Pages sin servidor.
 
 ---
 
 ##  Funcionalidades
 
--  Portada editorial con un producto destacado.
--  Rejilla editorial: algunas piezas ocupan doble espacio cuando no hay filtros.
--  Vista rápida y «Añadir a la bolsa» al pasar el cursor sobre cada producto.
--  Animaciones de entrada al hacer scroll y la pieza que «vuela» a la bolsa al añadirla.
--  Aviso de producto añadido con la pieza, su precio y accesos a la bolsa y al pago.
--  Compra por categoría (Mujer, Hombre, Relojes, Accesorios, Tecnología).
--  Catálogo de 83 productos de DummyJSON, cargados de 12 en 12 con «Ver más productos».
--  Segundo ángulo de la foto al pasar el cursor, y galería en la vista rápida.
--  Etiquetas de rebaja, «Últimas unidades» y «Agotado» según el stock real de la API.
--  Opiniones de clientes en la vista rápida.
--  Búsqueda en vivo.
--  Filtrado por categoría.
--  Ordenamiento por precio, valoración y nombre.
--  Ficha de producto con valoración, descripción y selector de cantidad.
--  Bolsa lateral: aumentar, disminuir o quitar productos (con opción de deshacer).
--  Cálculo de subtotal, envío (gratis desde $50) y total.
--  Persistencia de la bolsa mediante `localStorage`.
--  Flujo de pago simulado con confirmación del pedido.
--  Interfaz en español e inglés.
--  Modo claro y oscuro (respeta la preferencia del sistema).
--  Diseño adaptable a móvil, navegable con teclado y con movimiento reducido.
+-  Portada de campaña: el titular entra línea a línea, la foto se descubre de abajo
+   arriba y se desplaza más despacio que la página al hacer scroll.
+-  Compra por sección: Mujer, Hombre, Relojes, Accesorios y Tecnología.
+-  Filtros Todo, Novedades, secciones y Edición limitada; la pastilla activa se
+   desliza de un filtro a otro y la rejilla se reordena con animación.
+-  Rejilla editorial: dos piezas ocupan doble espacio cuando no hay filtros.
+-  Tarjetas con segunda foto al pasar el cursor y etiquetas Nuevo, Edición
+   limitada, Agotado, rebaja y Últimas unidades.
+-  Búsqueda en vivo y orden por destacados, novedades, precio o valoración.
+-  Vista rápida con galería, talla (ropa y calzado) o correa (relojes) y cantidad.
+-  Ficha de producto en `/producto/[id]` con opiniones y piezas relacionadas.
+-  Bolsa lateral: cantidades, quitar con «Deshacer», barra de envío gratis,
+   subtotal y total. Se guarda en `localStorage`.
+-  Pago simulado con confirmación animada y número de pedido.
+-  Modo claro y oscuro (sigue al sistema hasta que eliges uno).
+-  Adaptada a móvil, navegable con teclado y con movimiento reducido si el
+   sistema lo pide.
 
 ---
 
-##  Diseño
-
-El concepto es una **vitrina**: cada producto se presenta sobre su propio fondo
-blanco con una cartela debajo, como en una exposición. La interfaz usa una sola
-tinta verde bosque sobre gris niebla, **Bodoni Moda** para los titulares y
-**Hanken Grotesk** para el texto.
-
-Los valores de diseño (colores, tipografía, espaciado, curvas de movimiento)
-están como variables al inicio de `css/style.css`. El producto de portada, las
-categorías de la API que se muestran, las reglas de envío y de rebajas se
-cambian en `CONFIG`, al inicio de `js/app.js`; los textos de
-la interfaz, en `I18N` del mismo archivo.
-
----
-
-##  Tecnologías utilizadas
-
-- HTML5 (`<dialog>`, `popover`)
-- CSS3 (variables, `@starting-style`, container queries)
-- JavaScript sin dependencias
-- LocalStorage
-- Fetch API
-- DummyJSON
-- Google Fonts
-
----
-
-## 🔌 API utilizada
-
-Los productos son obtenidos desde:
+##  Estructura
 
 ```text
-https://dummyjson.com/products
+src/
+  app/
+    layout.tsx              Fuentes, tema, proveedores, cabecera, bolsa y pie
+    page.tsx                Portada
+    producto/[id]/page.tsx  Ficha de producto (una página estática por producto)
+    globals.css             Colores, tipografía y piezas comunes
+  components/               Header, Hero, Catalog, ProductCard, QuickView,
+                            CartDrawer, AddedToast, EditorialBlocks…
+  context/
+    CartContext.tsx         Bolsa: líneas, totales, envío y persistencia
+    ShopContext.tsx         Catálogo, filtro activo y vista rápida
+  data/products.ts          Descarga y adapta DummyJSON; reglas de la tienda
+  lib/                      Formato de precios, curvas de animación, modales
 ```
+
+Las reglas de la tienda (envío gratis desde $50, rebajas desde 18 %, «últimas
+unidades» con 5 o menos, edición limitada desde $5000, novedades y piezas
+destacadas) están en `SHOP`, dentro de `src/data/products.ts`.
+
+---
+
+##  Desarrollo
+
+```bash
+npm install
+npm run dev     # http://localhost:3000
+npm run build   # genera el sitio estático en out/
+npm run lint
+```
+
+---
+
+##  Publicación
+
+`.github/workflows/deploy.yml` compila y publica la tienda en GitHub Pages en
+cada push a `main`. Hay que activarlo una vez en el repositorio:
+**Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+Para Vercel no hace falta configurar nada: importa el repositorio y despliega.
+
+---
+
+##  Créditos
+
+- Productos: [DummyJSON](https://dummyjson.com)
+- Fotografía de campaña: Malicki M Beser, Marios Gkortsilas, Prince Akachi y
+  mojtaba mosayebzadeh en [Unsplash](https://unsplash.com)
+- Tipografías: Bodoni Moda y Hanken Grotesk (Google Fonts)
+
 #Imagenes
 ![Banner de tienda](https://github.com/user-attachments/assets/1b2d2c20-b83a-4e8a-80b6-d00504a6c196 )
 
