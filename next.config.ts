@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   partialPrefetching: false,
   images: {
-    // Un sitio estático no tiene servidor que optimice imágenes
+    
     unoptimized: true,
     remotePatterns: [
       { protocol: "https", hostname: "cdn.dummyjson.com" },

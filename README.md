@@ -13,6 +13,8 @@ como sitio estático, así que funciona en GitHub Pages sin servidor.
 -  Portada de campaña: el titular entra línea a línea, la foto se descubre de abajo
    arriba y se desplaza más despacio que la página al hacer scroll.
 -  Compra por sección: Mujer, Hombre, Relojes, Accesorios y Tecnología.
+-  Lookbook de invierno: 8 fotos en blanco y negro que pasan en horizontal al
+   bajar (en móvil se deslizan con el dedo); cada una lleva a su sección.
 -  Filtros Todo, Novedades, secciones y Edición limitada; la pastilla activa se
    desliza de un filtro a otro y la rejilla se reordena con animación.
 -  Rejilla editorial: dos piezas ocupan doble espacio cuando no hay filtros.
@@ -21,6 +23,10 @@ como sitio estático, así que funciona en GitHub Pages sin servidor.
 -  Búsqueda en vivo y orden por destacados, novedades, precio o valoración.
 -  Vista rápida con galería, talla (ropa y calzado) o correa (relojes) y cantidad.
 -  Ficha de producto en `/producto/[id]` con opiniones y piezas relacionadas.
+-  Favoritos: corazón en cada producto, contador en la cabecera y página
+   `/favoritos` que se conserva al recargar.
+-  Nombres, descripciones y opiniones traducidos al español
+   (`src/data/translations.ts`).
 -  Bolsa lateral: cantidades, quitar con «Deshacer», barra de envío gratis,
    subtotal y total. Se guarda en `localStorage`.
 -  Pago simulado con confirmación animada y número de pedido.

@@ -2,6 +2,8 @@
    Los productos vienen de DummyJSON y se completan aquí con lo que la API no trae:
    la sección de la tienda, tallas o correas, novedades y ediciones limitadas. */
 
+import { ES, REVIEW_ES } from './translations';
+
 export type Group = 'women' | 'men' | 'watches' | 'accessories' | 'tech';
 
 export type ProductOption = { label: string; values: string[] };
@@ -92,8 +94,8 @@ function normalize(p: ApiProduct): Product {
   const onSale = discount >= SHOP.saleFrom;
   return {
     id: p.id,
-    title: p.title,
-    description: p.description,
+    title: ES[p.id]?.title ?? p.title,
+    description: ES[p.id]?.description ?? p.description,
     brand: p.brand ?? '',
     group: SUB_TO_GROUP[p.category],
     subcategory: p.category,
@@ -102,7 +104,7 @@ function normalize(p: ApiProduct): Product {
     discount: onSale ? discount : 0,
     images: (p.images ?? []).filter(Boolean),
     rating: p.rating,
-    reviews: p.reviews ?? [],
+    reviews: (p.reviews ?? []).map((r) => ({ ...r, comment: REVIEW_ES[r.comment] ?? r.comment })),
     stock: p.stock,
     soldOut: p.stock === 0 || p.availabilityStatus === 'Out of Stock',
     lowStock: p.stock > 0 && p.stock <= SHOP.lowStockAt,
@@ -161,5 +163,21 @@ export const CAMPAIGN = {
     credit: 'mojtaba mosayebzadeh',
   },
 };
+
+/* Lookbook de temporada: cada foto lleva a la sección que la inspira */
+export type Look = { id: string; src: string; alt: string; credit: string; title: string; group: Group };
+
+const u = (id: string) => `https://images.unsplash.com/photo-${id}`;
+
+export const LOOKBOOK: Look[] = [
+  { id: 'blazer', src: u('1613915617430-8ab0fd7c6baf'), alt: 'Mujer con americana de cuadros y pantalón negro, mano en el bolsillo', credit: 'Chyntia Juls', title: 'Americana sobre negro', group: 'women' },
+  { id: 'cuero', src: u('1620867286243-c5fe394733b6'), alt: 'Hombre con chaqueta de cuero negra junto a una pared blanca', credit: 'Khalid Boutchich', title: 'Cuero para todos los días', group: 'men' },
+  { id: 'gafas', src: u('1754639347079-d8d8aa8c99f6'), alt: 'Mujer vestida de negro con gafas de sol blancas', credit: 'Sina Malek', title: 'Gafas que se notan', group: 'accessories' },
+  { id: 'cuadros', src: u('1613209642416-6fd8bad78817'), alt: 'Hombre con abrigo de cuadros y corbata negra de noche', credit: 'Benyamin Bohlouli', title: 'Cuadros de noche', group: 'men' },
+  { id: 'abrigo', src: u('1654536118851-7dc3b1875f7e'), alt: 'Mujer con abrigo negro largo caminando sobre un suelo de damero', credit: 'Louis Paulin', title: 'El abrigo largo', group: 'women' },
+  { id: 'reloj', src: u('1564859227714-785fc80f4a12'), alt: 'Muñeca de un hombre con reloj de esfera blanca y correa negra', credit: 'Sincerely Media', title: 'Esfera blanca, correa negra', group: 'watches' },
+  { id: 'sombrero', src: u('1495462911434-be47104d70fa'), alt: 'Retrato de mujer con sombrero negro de ala ancha sobre fondo negro', credit: 'Luke Braswell', title: 'Ala ancha', group: 'accessories' },
+  { id: 'paso', src: u('1637248666519-350550c76c6d'), alt: 'Persona con traje y bolso de mano caminando sobre adoquines', credit: 'Peter Kokhanets', title: 'Traje y adoquín', group: 'men' },
+];
 
 export const unsplash = (src: string, w: number) => `${src}?auto=format&fit=crop&w=${w}&q=80`;

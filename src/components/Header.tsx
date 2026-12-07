@@ -3,11 +3,12 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
-import { Moon, Search, ShoppingBag, Sun } from 'lucide-react';
+import { Heart, Moon, Search, ShoppingBag, Sun } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useShop } from '@/context/ShopContext';
 import { GROUPS, GROUP_ORDER, SHOP, type Group } from '@/data/products';
 import { useTheme } from '@/lib/useTheme';
+import { useFavorites } from '@/lib/favorites';
 import { EASE_OUT, money } from '@/lib/format';
 
 export function Header() {
@@ -16,6 +17,7 @@ export function Header() {
   const { filter, setFilter } = useShop();
   const { count, open, notice } = useCart();
   const { theme, toggle } = useTheme();
+  const favorites = useFavorites();
 
   const goTo = (e: React.MouseEvent, group: Group) => {
     if (onHome) {
@@ -70,6 +72,30 @@ export function Header() {
               className="grid size-11 place-items-center rounded-full transition-colors duration-200 hover:bg-paper-2"
             >
               <Search size={20} strokeWidth={1.6} aria-hidden />
+            </Link>
+
+            <Link
+              href="/favoritos"
+              aria-label={favorites.count ? `Favoritos, ${favorites.count} guardados` : 'Favoritos'}
+              aria-current={pathname.replace(/\/$/, '') === '/favoritos' ? 'page' : undefined}
+              className="relative grid size-11 place-items-center rounded-full transition-colors duration-200 hover:bg-paper-2"
+            >
+              <Heart size={20} strokeWidth={1.6} aria-hidden />
+              <AnimatePresence initial={false}>
+                {favorites.count > 0 && (
+                  <motion.span
+                    key="fav-count"
+                    aria-hidden
+                    initial={{ opacity: 0, scale: 0.6 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.6 }}
+                    transition={{ type: 'spring', duration: 0.35, bounce: 0.3 }}
+                    className="absolute right-0.5 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-ink px-1 text-[0.625rem] font-medium tabular-nums text-on-ink"
+                  >
+                    {favorites.count}
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </Link>
 
             <button

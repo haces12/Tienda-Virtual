@@ -8,6 +8,7 @@ import { useShop } from '@/context/ShopContext';
 import { GROUPS } from '@/data/products';
 import { useDialog } from '@/lib/useDialog';
 import { EASE_OUT, money } from '@/lib/format';
+import { FavButton } from './FavButton';
 import { Gallery } from './Gallery';
 import { ProductPurchase } from './ProductPurchase';
 import { Rating } from './Rating';
@@ -80,13 +81,16 @@ export function QuickView() {
                   <ProductPurchase key={product.id} product={product} onAdded={closeQuickView} />
                 </div>
 
+                <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <FavButton product={product} variant="inline" />
                 <Link
                   href={`/producto/${product.id}`}
                   onClick={closeQuickView}
-                  className="mt-6 inline-flex min-h-11 items-center self-start text-[0.9375rem] font-medium underline decoration-line underline-offset-[6px] transition-[text-decoration-color] duration-200 hover:decoration-ink"
+                  className="inline-flex min-h-11 items-center self-start text-[0.9375rem] font-medium underline decoration-line underline-offset-[6px] transition-[text-decoration-color] duration-200 hover:decoration-ink"
                 >
                   Ver todos los detalles
                 </Link>
+                </div>
               </div>
             </div>
           </motion.div>
