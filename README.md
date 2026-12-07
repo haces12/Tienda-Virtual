@@ -10,8 +10,11 @@ como sitio estático, así que funciona en GitHub Pages sin servidor.
 
 ##  Funcionalidades
 
--  Portada de campaña: el titular entra línea a línea, la foto se descubre de abajo
-   arriba y se desplaza más despacio que la página al hacer scroll.
+-  Portada a pantalla completa con vídeo de campaña en blanco y negro (sin sonido,
+   con botón de pausa y foto fija si el sistema pide menos movimiento). El titular
+   entra línea a línea.
+-  Clic en la foto de un producto: se abre la vista rápida. El nombre lleva a la
+   ficha completa.
 -  Compra por sección: Mujer, Hombre, Relojes, Accesorios y Tecnología.
 -  Lookbook de invierno: 8 fotos en blanco y negro que pasan en horizontal al
    bajar (en móvil se deslizan con el dedo); cada una lleva a su sección.
@@ -84,8 +87,9 @@ Para Vercel no hace falta configurar nada: importa el repositorio y despliega.
 ##  Créditos
 
 - Productos: [DummyJSON](https://dummyjson.com)
-- Fotografía de campaña: Malicki M Beser, Marios Gkortsilas, Prince Akachi y
-  mojtaba mosayebzadeh en [Unsplash](https://unsplash.com)
+- Fotografía de campaña y lookbook: varios autores en [Unsplash](https://unsplash.com)
+  (los nombres aparecen sobre cada foto y en el pie)
+- Vídeo de portada: cottonbro studio en [Pexels](https://www.pexels.com)
 - Tipografías: Bodoni Moda y Hanken Grotesk (Google Fonts)
 
 #Imagenes

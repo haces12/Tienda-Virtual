@@ -10,7 +10,7 @@ export function CategoryRail() {
   const { products, setFilter } = useShop();
 
   return (
-    <section aria-labelledby="secciones-titulo" className="mx-auto max-w-[1440px] px-5 md:px-8">
+    <section aria-labelledby="secciones-titulo" className="mx-auto max-w-[1440px] px-5 pt-16 md:px-8 lg:pt-24">
       <h2 id="secciones-titulo" className="serif text-[1.75rem] tracking-[-0.01em]">
         Por sección
       </h2>

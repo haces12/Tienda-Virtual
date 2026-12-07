@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useShop } from '@/context/ShopContext';
-import { CAMPAIGN, GROUPS, GROUP_ORDER, LOOKBOOK } from '@/data/products';
+import { CAMPAIGN, FILM, GROUPS, GROUP_ORDER, LOOKBOOK } from '@/data/products';
 
 export function Footer() {
   const { setFilter } = useShop();
@@ -55,6 +55,10 @@ export function Footer() {
             Fotografía de campaña de {credits.slice(0, -1).join(', ')} y {credits.at(-1)} en{' '}
             <a href="https://unsplash.com" className="text-ink underline underline-offset-4" target="_blank" rel="noreferrer">
               Unsplash
+            </a>
+            . Vídeo de portada de {FILM.credit} en{' '}
+            <a href="https://www.pexels.com" className="text-ink underline underline-offset-4" target="_blank" rel="noreferrer">
+              Pexels
             </a>
             .
           </p>
