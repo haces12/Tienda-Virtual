@@ -29,7 +29,11 @@ los productos seleccionados aunque se recargue la página.
 -  Vista rápida y «Añadir a la bolsa» al pasar el cursor sobre cada producto.
 -  Animaciones de entrada al hacer scroll y la pieza que «vuela» a la bolsa al añadirla.
 -  Aviso de producto añadido con la pieza, su precio y accesos a la bolsa y al pago.
--  Compra por categoría (Mujer, Hombre, Joyería, Tecnología).
+-  Compra por categoría (Mujer, Hombre, Relojes, Accesorios, Tecnología).
+-  Catálogo de 83 productos de DummyJSON, cargados de 12 en 12 con «Ver más productos».
+-  Segundo ángulo de la foto al pasar el cursor, y galería en la vista rápida.
+-  Etiquetas de rebaja, «Últimas unidades» y «Agotado» según el stock real de la API.
+-  Opiniones de clientes en la vista rápida.
 -  Búsqueda en vivo.
 -  Filtrado por categoría.
 -  Ordenamiento por precio, valoración y nombre.
@@ -52,8 +56,9 @@ tinta verde bosque sobre gris niebla, **Bodoni Moda** para los titulares y
 **Hanken Grotesk** para el texto.
 
 Los valores de diseño (colores, tipografía, espaciado, curvas de movimiento)
-están como variables al inicio de `css/style.css`. El producto de portada y las
-reglas de envío se cambian en `CONFIG`, al inicio de `js/app.js`; los textos de
+están como variables al inicio de `css/style.css`. El producto de portada, las
+categorías de la API que se muestran, las reglas de envío y de rebajas se
+cambian en `CONFIG`, al inicio de `js/app.js`; los textos de
 la interfaz, en `I18N` del mismo archivo.
 
 ---
@@ -65,7 +70,7 @@ la interfaz, en `I18N` del mismo archivo.
 - JavaScript sin dependencias
 - LocalStorage
 - Fetch API
-- Fake Store API
+- DummyJSON
 - Google Fonts
 
 ---
@@ -75,7 +80,7 @@ la interfaz, en `I18N` del mismo archivo.
 Los productos son obtenidos desde:
 
 ```text
-https://fakestoreapi.com/products
+https://dummyjson.com/products
 ```
 #Imagenes
 ![Banner de tienda](https://github.com/user-attachments/assets/1b2d2c20-b83a-4e8a-80b6-d00504a6c196 )
