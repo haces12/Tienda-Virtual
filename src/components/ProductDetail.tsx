@@ -6,6 +6,7 @@ import { ChevronDown } from 'lucide-react';
 import { useShop } from '@/context/ShopContext';
 import { GROUPS, SHOP, type Product } from '@/data/products';
 import { EASE_OUT, money } from '@/lib/format';
+import { FavButton } from './FavButton';
 import { Gallery } from './Gallery';
 import { ProductCard } from './ProductCard';
 import { ProductPurchase } from './ProductPurchase';
@@ -74,6 +75,9 @@ export function ProductDetail({ product, related }: { product: Product; related:
 
             <div className="mt-8">
               <ProductPurchase product={product} />
+            </div>
+            <div className="mt-4">
+              <FavButton product={product} variant="inline" />
             </div>
 
             <div className="mt-10 divide-y divide-line border-y border-line">

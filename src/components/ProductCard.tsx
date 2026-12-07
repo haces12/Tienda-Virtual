@@ -8,6 +8,7 @@ import type { Product } from '@/data/products';
 import { money } from '@/lib/format';
 import { AddButton } from './AddButton';
 import { Badges } from './Badges';
+import { FavButton } from './FavButton';
 
 
 export function ProductCard({ product, feature = false }: { product: Product; feature?: boolean }) {
@@ -43,7 +44,8 @@ export function ProductCard({ product, feature = false }: { product: Product; fe
           )}
         </Link>
 
-        <Badges product={product} className="absolute left-3 top-3" />
+        <Badges product={product} className="absolute left-3 top-3 max-w-[calc(100%-4rem)]" />
+        <FavButton product={product} />
 
         {/* Ratón: barra que sube al pasar por encima. Táctil: icono siempre visible. */}
         <button

@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useShop } from '@/context/ShopContext';
-import { CAMPAIGN, GROUPS, GROUP_ORDER } from '@/data/products';
+import { CAMPAIGN, GROUPS, GROUP_ORDER, LOOKBOOK } from '@/data/products';
 
 export function Footer() {
   const { setFilter } = useShop();
   const onHome = usePathname() === '/';
-  const credits = Object.values(CAMPAIGN).map((c) => c.credit);
+  const credits = [...new Set([...Object.values(CAMPAIGN), ...LOOKBOOK].map((c) => c.credit))];
 
   return (
     <footer className="border-t border-line">
