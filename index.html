@@ -19,6 +19,7 @@
             var saved = localStorage.getItem('theme');
             var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
             document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+            document.documentElement.classList.add('js');
         })();
     </script>
 </head>
@@ -85,7 +86,7 @@
 
         <!-- Categorías -->
         <section class="section wrap" aria-labelledby="catsTitle">
-            <div class="section__head">
+            <div class="section__head" data-reveal>
                 <h2 class="section__title" id="catsTitle" data-i18n="cats.title">Compra por categoría</h2>
             </div>
             <ul class="cat-rail" id="categoryRail" role="list">
@@ -95,12 +96,12 @@
 
         <!-- Colección -->
         <section class="section wrap" id="coleccion" aria-labelledby="collectionTitle">
-            <div class="section__head section__head--split">
+            <div class="section__head section__head--split" data-reveal>
                 <h2 class="section__title" id="collectionTitle" data-i18n="collection.title">La colección</h2>
                 <p class="section__count" id="resultCount" aria-live="polite"></p>
             </div>
 
-            <div class="toolbar">
+            <div class="toolbar" data-reveal>
                 <div class="chips" role="group" aria-label="Filtrar por categoría" data-i18n-aria="filterLabel" id="categoryChips">
                     <button type="button" class="chip" data-category="" aria-pressed="true" data-i18n="cat.all">Todo</button>
                     <button type="button" class="chip" data-category="women's clothing" aria-pressed="false" data-i18n="cat.women">Mujer</button>
@@ -125,6 +126,7 @@
                             <option value="az-asc" data-i18n="sort.az">Nombre: A–Z</option>
                             <option value="az-desc" data-i18n="sort.za">Nombre: Z–A</option>
                         </select>
+                        <svg class="field__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
                     </label>
                 </div>
             </div>
@@ -137,15 +139,15 @@
         <!-- Garantías -->
         <section class="assurance wrap" aria-labelledby="assuranceTitle">
             <h2 class="visually-hidden" id="assuranceTitle" data-i18n="assurance.title">Cómo compramos contigo</h2>
-            <div class="assurance__item">
+            <div class="assurance__item" data-reveal>
                 <h3 data-i18n="assurance.shipTitle">Envío en 48 horas</h3>
                 <p data-i18n="assurance.shipBody">Preparamos tu pedido el mismo día. Es gratis a partir de $50 y te avisamos cuando sale.</p>
             </div>
-            <div class="assurance__item">
+            <div class="assurance__item" data-reveal>
                 <h3 data-i18n="assurance.returnTitle">30 días para devolver</h3>
                 <p data-i18n="assurance.returnBody">Si no es lo que esperabas, lo recogemos sin costo y te reembolsamos el total.</p>
             </div>
-            <div class="assurance__item">
+            <div class="assurance__item" data-reveal>
                 <h3 data-i18n="assurance.payTitle">Pago protegido</h3>
                 <p data-i18n="assurance.payBody">Tus datos viajan cifrados y no guardamos la información de tu tarjeta.</p>
             </div>
