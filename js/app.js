@@ -1,22 +1,30 @@
 /* ==========================================================================
    Vitrina — lógica de la tienda
-   Carrito con localStorage, catálogo desde Fake Store API, filtros,
+   Carrito con localStorage, catálogo desde DummyJSON, filtros,
    búsqueda, orden, detalle de producto, idioma ES/EN y modo oscuro.
    ========================================================================== */
 
 const CONFIG = {
-    endpoint: 'https://fakestoreapi.com/products',
-    featuredId: 5,                      // producto de la portada
+    // DummyJSON: catálogo de ~190 productos con varias fotos, marca, stock y opiniones
+    endpoint: 'https://dummyjson.com/products?limit=0&select=title,description,category,price,discountPercentage,rating,stock,brand,images,availabilityStatus,reviews',
+    featuredId: 93,                     // producto de la portada
     freeShippingFrom: 50,               // envío gratis desde este subtotal
     shippingCost: 5.99,
-    categoryCovers: {                   // producto que ilustra cada categoría
-        "women's clothing": 17,
-        "men's clothing": 3,
-        "jewelery": 6,
-        "electronics": 12
+    pageSize: 12,                       // productos por tanda en «Ver más»
+    saleFrom: 18,                       // sólo los descuentos desde este % se muestran como rebaja
+    lowStockAt: 5,                      // «Últimas unidades» con este stock o menos
+    // Las categorías de la API se agrupan en las secciones de la tienda
+    groups: {
+        women: ['womens-dresses', 'tops', 'womens-shoes'],
+        men: ['mens-shirts', 'mens-shoes'],
+        watches: ['mens-watches', 'womens-watches'],
+        accessories: ['womens-bags', 'womens-jewellery', 'sunglasses'],
+        tech: ['smartphones', 'laptops', 'tablets', 'mobile-accessories']
     },
-    categoryOrder: ["women's clothing", "men's clothing", "jewelery", "electronics"],
-    gridFeatures: [3, 12]               // piezas que ocupan doble espacio en la rejilla editorial
+    excludeIds: [109, 110, 111, 112],   // accesorios que no encajan con la tienda
+    categoryCovers: { women: 177, men: 85, watches: 94, accessories: 173, tech: 123 },
+    categoryOrder: ['women', 'men', 'watches', 'accessories', 'tech'],
+    gridFeatures: [181, 90]             // piezas que ocupan doble espacio en la rejilla editorial
 };
 
 /* --------------------------------------------------------------------------
@@ -27,6 +35,7 @@ const I18N = {
     es: {
         skip: 'Saltar a la colección',
         announce: 'Envío gratis desde $50 y 30 días para devolver cualquier pedido.',
+        'meta.title': 'Vitrina — Ropa, relojes y accesorios',
         navLabel: 'Categorías',
         search: 'Buscar',
         langSwitch: 'Cambiar idioma a inglés',
@@ -35,9 +44,9 @@ const I18N = {
         bag: 'Bolsa',
         'hero.l1': 'Pocas cosas,',
         'hero.l2': 'bien elegidas.',
-        'hero.lede': 'Ropa, joyería y tecnología que revisamos una por una antes de ponerla a la venta. Si algo no te convence, tienes 30 días para devolverlo.',
+        'hero.lede': 'Ropa, relojes, accesorios y tecnología que revisamos uno por uno antes de ponerlos a la venta. Si algo no te convence, tienes 30 días para devolverlo.',
         'hero.cta': 'Ver la colección',
-        'hero.cta2': 'Joyería',
+        'hero.cta2': 'Relojes',
         'cats.title': 'Compra por categoría',
         'collection.title': 'La colección',
         filterLabel: 'Filtrar por categoría',
@@ -52,8 +61,9 @@ const I18N = {
         'cat.all': 'Todo',
         'cat.women': 'Mujer',
         'cat.men': 'Hombre',
-        'cat.jewelery': 'Joyería',
-        'cat.electronics': 'Tecnología',
+        'cat.watches': 'Relojes',
+        'cat.accessories': 'Accesorios',
+        'cat.tech': 'Tecnología',
         'assurance.title': 'Cómo compramos contigo',
         'assurance.shipTitle': 'Envío en 48 horas',
         'assurance.shipBody': 'Preparamos tu pedido el mismo día. Es gratis a partir de $50 y te avisamos cuando sale.',
@@ -61,7 +71,7 @@ const I18N = {
         'assurance.returnBody': 'Si no es lo que esperabas, lo recogemos sin costo y te reembolsamos el total.',
         'assurance.payTitle': 'Pago protegido',
         'assurance.payBody': 'Tus datos viajan cifrados y no guardamos la información de tu tarjeta.',
-        'footer.note': 'Tienda de demostración. Los productos provienen de Fake Store API.',
+        'footer.note': 'Tienda de demostración. Los productos provienen de DummyJSON.',
         'footer.contact': 'Escríbenos',
         bagTitle: 'Tu bolsa',
         closeBag: 'Cerrar bolsa',
@@ -108,16 +118,22 @@ const I18N = {
         errorTitle: 'No pudimos cargar la colección.',
         errorBody: 'Revisa tu conexión a internet y vuelve a intentarlo.',
         retry: 'Intentar de nuevo',
-        categories: {
-            "women's clothing": 'Mujer',
-            "men's clothing": 'Hombre',
-            "jewelery": 'Joyería',
-            "electronics": 'Tecnología'
-        }
+        categories: { women: 'Mujer', men: 'Hombre', watches: 'Relojes', accessories: 'Accesorios', tech: 'Tecnología' },
+        showing: (n, total) => `Mostrando ${n} de ${total}`,
+        loadMore: 'Ver más productos',
+        soldOut: 'Agotado',
+        lowStock: 'Últimas unidades',
+        lowStockLong: n => n === 1 ? 'Queda 1 unidad.' : `Quedan ${n} unidades.`,
+        sale: d => `−${d} %`,
+        wasPrice: m => `Antes ${m}`,
+        reviewsTitle: 'Opiniones',
+        reviewsCount: n => n === 1 ? '1 opinión' : `${n} opiniones`,
+        photo: n => `Foto ${n}`
     },
     en: {
         skip: 'Skip to the collection',
         announce: 'Free shipping over $50 and 30 days to return any order.',
+        'meta.title': 'Vitrina — Clothing, watches and accessories',
         navLabel: 'Categories',
         search: 'Search',
         langSwitch: 'Switch language to Spanish',
@@ -126,9 +142,9 @@ const I18N = {
         bag: 'Bag',
         'hero.l1': 'Fewer things,',
         'hero.l2': 'chosen well.',
-        'hero.lede': 'Clothing, jewelry and tech we check one by one before putting them on sale. If something isn’t right, you have 30 days to send it back.',
+        'hero.lede': 'Clothing, watches, accessories and tech we check one by one before putting them on sale. If something isn’t right, you have 30 days to send it back.',
         'hero.cta': 'Shop the collection',
-        'hero.cta2': 'Jewelry',
+        'hero.cta2': 'Watches',
         'cats.title': 'Shop by category',
         'collection.title': 'The collection',
         filterLabel: 'Filter by category',
@@ -143,8 +159,9 @@ const I18N = {
         'cat.all': 'All',
         'cat.women': 'Women',
         'cat.men': 'Men',
-        'cat.jewelery': 'Jewelry',
-        'cat.electronics': 'Tech',
+        'cat.watches': 'Watches',
+        'cat.accessories': 'Accessories',
+        'cat.tech': 'Tech',
         'assurance.title': 'How we sell to you',
         'assurance.shipTitle': 'Ships in 48 hours',
         'assurance.shipBody': 'We pack your order the same day. It’s free over $50 and we let you know when it leaves.',
@@ -152,7 +169,7 @@ const I18N = {
         'assurance.returnBody': 'If it isn’t what you expected, we pick it up at no cost and refund you in full.',
         'assurance.payTitle': 'Protected payment',
         'assurance.payBody': 'Your details are encrypted and we never store your card information.',
-        'footer.note': 'Demo store. Products come from Fake Store API.',
+        'footer.note': 'Demo store. Products come from DummyJSON.',
         'footer.contact': 'Contact us',
         bagTitle: 'Your bag',
         closeBag: 'Close bag',
@@ -198,12 +215,17 @@ const I18N = {
         errorTitle: 'We couldn’t load the collection.',
         errorBody: 'Check your internet connection and try again.',
         retry: 'Try again',
-        categories: {
-            "women's clothing": 'Women',
-            "men's clothing": 'Men',
-            "jewelery": 'Jewelry',
-            "electronics": 'Tech'
-        }
+        categories: { women: 'Women', men: 'Men', watches: 'Watches', accessories: 'Accessories', tech: 'Tech' },
+        showing: (n, total) => `Showing ${n} of ${total}`,
+        loadMore: 'Show more products',
+        soldOut: 'Sold out',
+        lowStock: 'Last units',
+        lowStockLong: n => n === 1 ? 'Only 1 left.' : `Only ${n} left.`,
+        sale: d => `−${d}%`,
+        wasPrice: m => `Was ${m}`,
+        reviewsTitle: 'Reviews',
+        reviewsCount: n => n === 1 ? '1 review' : `${n} reviews`,
+        photo: n => `Photo ${n}`
     }
 };
 
@@ -390,6 +412,51 @@ const Toast = {
 };
 
 /* --------------------------------------------------------------------------
+   Catálogo: de la respuesta de DummyJSON al modelo de la tienda
+   -------------------------------------------------------------------------- */
+
+const CART_KEY = 'shoppingCart.v2';
+const GROUP_OF = Object.fromEntries(
+    Object.entries(CONFIG.groups).flatMap(([group, subs]) => subs.map(sub => [sub, group]))
+);
+
+function normalizeProduct(p) {
+    const discount = Math.round(p.discountPercentage || 0);
+    const onSale = discount >= CONFIG.saleFrom;
+    const images = (p.images || []).filter(Boolean);
+    const reviews = p.reviews || [];
+    return {
+        id: p.id,
+        title: p.title,
+        description: p.description,
+        brand: p.brand || '',
+        category: GROUP_OF[p.category],
+        subcategory: p.category,
+        price: onSale ? Math.round(p.price * (100 - discount)) / 100 : p.price,
+        listPrice: onSale ? p.price : null,
+        discount: onSale ? discount : 0,
+        image: images[0],
+        altImage: images[1] || null,
+        images,
+        rating: { rate: p.rating, count: reviews.length },
+        reviews,
+        stock: p.stock,
+        soldOut: p.stock === 0 || p.availabilityStatus === 'Out of Stock',
+        lowStock: p.stock > 0 && p.stock <= CONFIG.lowStockAt
+    };
+}
+
+// Alterna secciones para que la primera vista mezcle ropa, relojes y accesorios
+function interleaveByGroup(products) {
+    const buckets = CONFIG.categoryOrder.map(g => products.filter(p => p.category === g));
+    const out = [];
+    for (let i = 0; buckets.some(b => i < b.length); i++) {
+        buckets.forEach(b => { if (b[i]) out.push(b[i]); });
+    }
+    return out;
+}
+
+/* --------------------------------------------------------------------------
    Carrito
    -------------------------------------------------------------------------- */
 
@@ -404,7 +471,7 @@ class Cart {
     // Cargar carrito desde LocalStorage
     loadCart() {
         try {
-            const savedCart = localStorage.getItem('shoppingCart');
+            const savedCart = localStorage.getItem(CART_KEY);
             return savedCart ? JSON.parse(savedCart) : null;
         } catch {
             return null;
@@ -413,7 +480,7 @@ class Cart {
 
     // Guardar carrito en LocalStorage
     saveCart() {
-        localStorage.setItem('shoppingCart', JSON.stringify(this.items));
+        localStorage.setItem(CART_KEY, JSON.stringify(this.items));
     }
 
     // Agregar productos al carrito
@@ -551,6 +618,7 @@ class Store {
         this.currentSort = '';
         this.currentCategory = '';
         this.currentSearch = '';
+        this.visibleCount = CONFIG.pageSize;
         this.cart = new Cart(); // carga el carrito guardado
         this.cartDrawer = document.getElementById('cartDrawer');
         this.productDialog = document.getElementById('productDialog');
@@ -561,7 +629,12 @@ class Store {
         try {
             const response = await fetch(this.endpoint);
             if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-            this.products = await response.json();
+            const data = await response.json();
+            this.products = interleaveByGroup(
+                data.products
+                    .filter(p => GROUP_OF[p.category] && !CONFIG.excludeIds.includes(p.id))
+                    .map(normalizeProduct)
+            );
             this.filteredProducts = [...this.products];
             this.renderHero();
             this.renderCategories();
@@ -608,7 +681,7 @@ class Store {
         const name = document.getElementById('heroName');
         name.classList.remove('skeleton-text');
         name.textContent = product.title;
-        document.getElementById('heroMeta').textContent = `${categoryName(product.category)}, ${money(product.price)}`;
+        document.getElementById('heroMeta').textContent = `${product.brand || categoryName(product.category)}, ${money(product.price)}`;
     }
 
     renderCategories() {
@@ -634,87 +707,185 @@ class Store {
     ratingHTML(product) {
         const r = product.rating;
         if (!r) return '';
-        return `<span class="rating" aria-label="${esc(t('reviewsLong', r.rate, r.count))}">${ICON.star}<span aria-hidden="true">${r.rate.toFixed(1)} ${t('reviews', r.count)}</span></span>`;
+        return `<span class="rating" aria-label="${esc(t('reviewsLong', r.rate.toFixed(1), r.count))}">${ICON.star}<span aria-hidden="true">${r.rate.toFixed(1)}</span></span>`;
     }
 
-    // Pintar los productos de la colección
-    renderProducts() {
-        const container = document.getElementById('products-container');
-        container.setAttribute('aria-busy', 'false');
-        document.getElementById('resultCount').textContent = t('products', this.filteredProducts.length);
+    priceHTML(product, cls = 'card__price') {
+        const was = product.listPrice
+            ? ` <s class="price-was"><span class="visually-hidden">${esc(t('wasPrice', money(product.listPrice)))}</span><span aria-hidden="true">${money(product.listPrice)}</span></s>`
+            : '';
+        return `<span class="${cls}${product.listPrice ? ' is-sale' : ''}">${money(product.price)}${was}</span>`;
+    }
 
-        if (this.filteredProducts.length === 0) {
+    badgeHTML(product) {
+        if (product.soldOut) return `<span class="badge badge--muted">${esc(t('soldOut'))}</span>`;
+        if (product.discount) return `<span class="badge badge--sale">${esc(t('sale', product.discount))}</span>`;
+        if (product.lowStock) return `<span class="badge">${esc(t('lowStock'))}</span>`;
+        return '';
+    }
+
+    cardHTML(product, feature = false, side = '') {
+        const soldOut = product.soldOut;
+        const alt = product.altImage
+            ? `<img class="img-alt" src="${esc(product.altImage)}" alt="" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')">`
+            : '';
+        const addAttrs = soldOut ? 'disabled aria-disabled="true"' : '';
+        return `
+            <article class="card product-card${feature ? ` card--feature card--${side}` : ''}${soldOut ? ' is-sold-out' : ''}${product.altImage ? ' has-alt' : ''}" data-id="${product.id}" data-reveal>
+                <div class="card__media">
+                    <button type="button" class="card__open" data-open="${product.id}" aria-label="${esc(t('viewDetail', product.title))}">
+                        <span class="vitrina">${vitrinaImg(product.image, product.title)}${alt}</span>
+                    </button>
+                    ${this.badgeHTML(product)}
+                    <div class="card__actions">
+                        <button type="button" class="card__action" data-open="${product.id}">${ICON.eye}<span>${esc(t('quickView'))}</span></button>
+                        <button type="button" class="card__action card__action--solid btn-add-to-cart" data-id="${product.id}" ${addAttrs}>${esc(soldOut ? t('soldOut') : t('addToBag'))}</button>
+                    </div>
+                </div>
+                <div class="card__body">
+                    <p class="card__brand">${product.brand ? esc(product.brand) : '&nbsp;'}</p>
+                    <h3 class="card__title">${esc(product.title)}</h3>
+                    <p class="card__meta"><span>${esc(categoryName(product.category))}</span>${this.ratingHTML(product)}</p>
+                    <div class="card__foot">
+                        ${this.priceHTML(product)}
+                        <button type="button" class="add-btn btn-add-to-cart" data-id="${product.id}" ${addAttrs}>${esc(soldOut ? t('soldOut') : t('add'))}</button>
+                    </div>
+                </div>
+            </article>`;
+    }
+
+    // Pintar los productos de la colección (por tandas)
+    renderProducts(append = false) {
+        const container = document.getElementById('products-container');
+        const total = this.filteredProducts.length;
+        container.setAttribute('aria-busy', 'false');
+        document.getElementById('resultCount').textContent = t('products', total);
+
+        if (total === 0) {
             container.innerHTML = `
                 <div class="grid-message">
                     <h3>${esc(t('noResultsTitle'))}</h3>
                     <p>${esc(t('noResultsBody'))}</p>
                     <button type="button" class="btn btn--quiet" data-action="clear-filters">${esc(t('clearFilters'))}</button>
                 </div>`;
+            this.renderPager();
             return;
         }
 
         // Sin filtros, algunas piezas ocupan doble espacio: la rejilla se lee como una revista
         const editorial = !this.currentSearch && !this.currentCategory && !this.currentSort;
-        let featureCount = 0;
+        const from = append ? container.querySelectorAll('.card').length : 0;
+        const slice = this.filteredProducts.slice(0, this.visibleCount);
+        let featureCount = slice.slice(0, from).filter(p => editorial && CONFIG.gridFeatures.includes(p.id)).length;
 
-        container.innerHTML = this.filteredProducts.map(product => {
+        const html = slice.slice(from).map(product => {
             const feature = editorial && CONFIG.gridFeatures.includes(product.id);
             const side = feature ? (featureCount++ % 2 === 0 ? 'right' : 'left') : '';
-            return `
-            <article class="card product-card${feature ? ` card--feature card--${side}` : ''}" data-id="${product.id}" data-reveal>
-                <div class="card__media">
-                    <button type="button" class="card__open" data-open="${product.id}" aria-label="${esc(t('viewDetail', product.title))}">
-                        <span class="vitrina">${vitrinaImg(product.image, product.title)}</span>
-                    </button>
-                    <div class="card__actions">
-                        <button type="button" class="card__action" data-open="${product.id}">${ICON.eye}<span>${esc(t('quickView'))}</span></button>
-                        <button type="button" class="card__action card__action--solid btn-add-to-cart" data-id="${product.id}">${esc(t('addToBag'))}</button>
-                    </div>
-                </div>
-                <div class="card__body">
-                    <h3 class="card__title">${esc(product.title)}</h3>
-                    <p class="card__meta"><span>${esc(categoryName(product.category))}</span>${this.ratingHTML(product)}</p>
-                    <div class="card__foot">
-                        <span class="card__price">${money(product.price)}</span>
-                        <button type="button" class="add-btn btn-add-to-cart" data-id="${product.id}">${esc(t('add'))}</button>
-                    </div>
-                </div>
-            </article>`;
+            return this.cardHTML(product, feature, side);
         }).join('');
+
+        if (append) container.insertAdjacentHTML('beforeend', html);
+        else container.innerHTML = html;
         Reveal.observe(container);
+        this.renderPager();
     }
 
-    // Detalle de producto
+    renderPager() {
+        const pager = document.getElementById('pager');
+        const total = this.filteredProducts.length;
+        const shown = Math.min(this.visibleCount, total);
+        pager.hidden = total === 0;
+        document.getElementById('pagerText').textContent = t('showing', shown, total);
+        document.getElementById('pagerBar').style.transform = `scaleX(${total ? shown / total : 0})`;
+        const btn = document.getElementById('loadMore');
+        btn.hidden = shown >= total;
+        btn.textContent = t('loadMore');
+    }
+
+    loadMore() {
+        const firstNew = this.visibleCount;
+        this.visibleCount += CONFIG.pageSize;
+        this.renderProducts(true);
+        // Lleva el foco a la primera pieza nueva para quien navega con teclado
+        document.querySelectorAll('#products-container .card')[firstNew]?.querySelector('.card__open')?.focus({ preventScroll: true });
+    }
+
+    // Vista rápida: galería, marca, stock y opiniones
     showProductDetailsModal(product) {
         const body = document.getElementById('productDialogBody');
+        const thumbs = product.images.length > 1 ? `
+            <div class="pd-thumbs" role="group" aria-label="${esc(t('quickView'))}">
+                ${product.images.map((src, i) => `
+                    <button type="button" class="pd-thumb" data-photo="${i}" aria-pressed="${i === 0}" aria-label="${esc(t('photo', i + 1))}">
+                        <img src="${esc(src)}" alt="" loading="lazy">
+                    </button>`).join('')}
+            </div>` : '';
+        const reviews = product.reviews.length ? `
+            <section class="pd-reviews" aria-labelledby="pdReviews">
+                <h3 id="pdReviews">${esc(t('reviewsTitle'))} <span>${esc(t('reviewsCount', product.reviews.length))}</span></h3>
+                <ul role="list">
+                    ${product.reviews.map(r => `
+                        <li>
+                            <span class="rating" aria-label="${esc(t('reviewsLong', r.rating, 1))}">${ICON.star}<span aria-hidden="true">${r.rating}</span></span>
+                            <p>${esc(r.comment)}</p>
+                            <span class="pd-reviews__who">${esc(r.reviewerName)}</span>
+                        </li>`).join('')}
+                </ul>
+            </section>` : '';
+        const addAttrs = product.soldOut ? 'disabled aria-disabled="true"' : '';
+
         body.innerHTML = `
-            <div class="vitrina">${vitrinaImg(product.image, product.title, true)}</div>
+            <div class="pd-gallery">
+                <div class="vitrina" id="pdStage">${vitrinaImg(product.image, product.title, true)}</div>
+                ${thumbs}
+            </div>
             <div class="pd">
                 <button type="button" class="icon-btn pd__close" data-close-dialog aria-label="${esc(t('close'))}">${ICON.close}</button>
-                <p class="pd__cat">${esc(categoryName(product.category))}</p>
+                <p class="pd__cat">${esc([product.brand, categoryName(product.category)].filter(Boolean).join(', '))}</p>
                 <h2 class="pd__title" id="pdTitle">${esc(product.title)}</h2>
                 <div class="pd__row">
-                    <span class="pd__price">${money(product.price)}</span>
+                    ${this.priceHTML(product, 'pd__price')}
                     <span class="pd__rating">${this.ratingHTML(product)}</span>
                 </div>
+                ${product.soldOut ? `<p class="pd__stock">${esc(t('soldOut'))}</p>` : product.lowStock ? `<p class="pd__stock">${esc(t('lowStockLong', product.stock))}</p>` : ''}
                 <p class="pd__desc">${esc(product.description)}</p>
                 <div class="pd__buy">
                     <div class="qty" data-qty>
-                        <button type="button" data-step="-1" aria-label="${esc(t('less'))}">${ICON.minus}</button>
+                        <button type="button" data-step="-1" aria-label="${esc(t('less'))}" ${addAttrs}>${ICON.minus}</button>
                         <output aria-label="${esc(t('quantity'))}">1</output>
-                        <button type="button" data-step="1" aria-label="${esc(t('more'))}">${ICON.plus}</button>
+                        <button type="button" data-step="1" aria-label="${esc(t('more'))}" ${addAttrs}>${ICON.plus}</button>
                     </div>
-                    <button type="button" class="btn btn--solid btn-modal-add-to-cart" data-id="${product.id}">${esc(t('addToBag'))}</button>
+                    <button type="button" class="btn btn--solid btn-modal-add-to-cart" data-id="${product.id}" ${addAttrs}>${esc(product.soldOut ? t('soldOut') : t('addToBag'))}</button>
                 </div>
                 <ul class="pd__facts" role="list">
                     <li>${esc(t('factShip'))}</li>
                     <li>${esc(t('factReturn'))}</li>
                 </ul>
+                ${reviews}
             </div>`;
 
         const dialog = this.productDialog;
         if (!dialog.open) dialog.showModal();
-        body.querySelector('.btn-modal-add-to-cart').focus({ preventScroll: true });
+        body.querySelector(product.soldOut ? '.pd__close' : '.btn-modal-add-to-cart').focus({ preventScroll: true });
+    }
+
+    // Cambia la foto principal de la vista rápida con un fundido corto
+    showPhoto(index) {
+        const product = this.products.find(p => p.id === Number(this.productDialog.querySelector('[data-id]')?.dataset.id));
+        if (!product) return;
+        const stage = document.getElementById('pdStage');
+        const old = stage.querySelector('img');
+        const next = document.createElement('img');
+        next.alt = product.title;
+        next.decoding = 'async';
+        next.onload = () => {
+            next.classList.add('is-loaded');
+            old?.classList.add('is-leaving');
+            setTimeout(() => old?.remove(), 320);
+        };
+        next.src = product.images[index];
+        stage.appendChild(next);
+        this.productDialog.querySelectorAll('.pd-thumb').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.photo) === index)));
     }
 
     /* ---------- Bolsa ---------- */
@@ -759,7 +930,7 @@ class Store {
 
         const orderId = `#${Math.floor(100000 + Math.random() * 900000)}`;
         this.cart.clear();
-        localStorage.removeItem('shoppingCart');
+        localStorage.removeItem(CART_KEY);
         btn.disabled = false;
 
         document.getElementById('cartItemsContainer').hidden = true;
@@ -774,6 +945,7 @@ class Store {
 
     applyLanguage() {
         document.documentElement.lang = lang;
+        document.title = t('meta.title');
         document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
         document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
         document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
@@ -818,6 +990,8 @@ class Store {
             list = list.filter(product =>
                 product.title.toLowerCase().includes(searchTerm) ||
                 product.description.toLowerCase().includes(searchTerm) ||
+                product.brand.toLowerCase().includes(searchTerm) ||
+                product.subcategory.replace('-', ' ').includes(searchTerm) ||
                 categoryName(product.category).toLowerCase().includes(searchTerm)
             );
         }
@@ -836,6 +1010,7 @@ class Store {
         if (sorters[this.currentSort]) list.sort(sorters[this.currentSort]);
 
         this.filteredProducts = list;
+        this.visibleCount = CONFIG.pageSize;
         this.renderProducts();
     }
 
@@ -912,6 +1087,8 @@ class Store {
                 return this.setCategory('');
             }
             if (el.matches('[data-action="retry"]')) return this.executeRequest();
+            if (el.matches('#loadMore')) return this.loadMore();
+            if (el.matches('.pd-thumb')) return this.showPhoto(Number(el.dataset.photo));
 
             // Abrir detalle
             if (el.matches('[data-open], #heroOpen')) {
@@ -925,7 +1102,7 @@ class Store {
             // Añadir desde la rejilla
             if (el.matches('.btn-add-to-cart')) {
                 const product = findProduct(el.dataset.id);
-                if (!product) return;
+                if (!product || product.soldOut) return;
                 this.cart.addItem(product);
                 const card = el.closest('.card');
                 card?.querySelectorAll('.btn-add-to-cart').forEach(btn => {
@@ -938,7 +1115,7 @@ class Store {
                         btn.classList.remove('is-added');
                     }, 1600);
                 });
-                this.announceAdd(product, 1, card?.querySelector('.vitrina img'));
+                this.announceAdd(product, 1, card?.querySelector('.vitrina img:not(.img-alt)'));
                 return;
             }
 
@@ -953,9 +1130,9 @@ class Store {
             if (el.matches('.btn-modal-add-to-cart')) {
                 const product = findProduct(el.dataset.id);
                 const qty = Number(this.productDialog.querySelector('[data-qty] output').value) || 1;
-                if (!product) return;
+                if (!product || product.soldOut) return;
                 this.cart.addItem(product, qty);
-                this.announceAdd(product, qty, this.productDialog.querySelector('.vitrina img'));
+                this.announceAdd(product, qty, this.productDialog.querySelector('#pdStage img.is-loaded:not(.is-leaving)'));
                 closeDialog(this.productDialog);
                 return;
             }
