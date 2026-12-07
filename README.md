@@ -24,36 +24,45 @@ los productos seleccionados aunque se recargue la página.
 
 ##  Funcionalidades
 
--  Visualización dinámica de productos.
--  Búsqueda de productos.
+-  Portada editorial con un producto destacado.
+-  Compra por categoría (Mujer, Hombre, Joyería, Tecnología).
+-  Búsqueda en vivo.
 -  Filtrado por categoría.
--  Ordenamiento por precio.
--  Ordenamiento alfabético.
--  Agregar productos al carrito.
--  Aumentar cantidad.
--  Disminuir cantidad.
--  Eliminar productos.
--  Cálculo automático del total.
--  Persistencia del carrito mediante `localStorage`.
--  Modal con información detallada del producto.
--  Visualización de valoración del producto.
--  Modo oscuro.
--  Confirmaciones mediante SweetAlert2.
--  Flujo de pago simulado.
+-  Ordenamiento por precio, valoración y nombre.
+-  Ficha de producto con valoración, descripción y selector de cantidad.
+-  Bolsa lateral: aumentar, disminuir o quitar productos (con opción de deshacer).
+-  Cálculo de subtotal, envío (gratis desde $50) y total.
+-  Persistencia de la bolsa mediante `localStorage`.
+-  Flujo de pago simulado con confirmación del pedido.
+-  Interfaz en español e inglés.
+-  Modo claro y oscuro (respeta la preferencia del sistema).
+-  Diseño adaptable a móvil, navegable con teclado y con movimiento reducido.
+
+---
+
+##  Diseño
+
+El concepto es una **vitrina**: cada producto se presenta sobre su propio fondo
+blanco con una cartela debajo, como en una exposición. La interfaz usa una sola
+tinta verde bosque sobre gris niebla, **Bodoni Moda** para los titulares y
+**Hanken Grotesk** para el texto.
+
+Los valores de diseño (colores, tipografía, espaciado, curvas de movimiento)
+están como variables al inicio de `css/style.css`. El producto de portada y las
+reglas de envío se cambian en `CONFIG`, al inicio de `js/app.js`; los textos de
+la interfaz, en `I18N` del mismo archivo.
 
 ---
 
 ##  Tecnologías utilizadas
 
-- HTML5
-- CSS3
-- JavaScript
-- Bootstrap 5
-- Bootstrap Icons
-- SweetAlert2
+- HTML5 (`<dialog>`, `popover`)
+- CSS3 (variables, `@starting-style`, container queries)
+- JavaScript sin dependencias
 - LocalStorage
 - Fetch API
 - Fake Store API
+- Google Fonts
 
 ---
 
