@@ -142,11 +142,6 @@ export async function getProduct(id: number): Promise<Product | undefined> {
 
 /* Fotografía de campaña (Unsplash, licencia gratuita de uso comercial) */
 export const CAMPAIGN = {
-  hero: {
-    src: 'https://images.unsplash.com/photo-1603189343302-e603f7add05a',
-    alt: 'Silueta con chaqueta negra de mangas amplias sobre fondo blanco',
-    credit: 'Malicki M Beser',
-  },
   watches: {
     src: 'https://images.unsplash.com/photo-1616928231359-fc8b7e244c3b',
     alt: 'Reloj de esfera blanca con correa de cuero negro sobre fondo oscuro',
@@ -162,6 +157,15 @@ export const CAMPAIGN = {
     alt: 'Retrato en blanco y negro de una mujer con gafas de sol y abrigo',
     credit: 'mojtaba mosayebzadeh',
   },
+};
+
+/* Vídeo de portada (Pexels, licencia gratuita). Se sirve desde su CDN y,
+   mientras carga o si el sistema pide menos movimiento, se ve el fotograma fijo. */
+export const FILM = {
+  src: 'https://videos.pexels.com/video-files/6539172/6539172-hd_1366_720_25fps.mp4',
+  srcSmall: 'https://videos.pexels.com/video-files/6539172/6539172-sd_960_506_25fps.mp4',
+  poster: 'https://images.pexels.com/videos/6539172/business-business-woman-career-copy-space-6539172.jpeg?auto=compress&w=1600',
+  credit: 'cottonbro studio',
 };
 
 /* Lookbook de temporada: cada foto lleva a la sección que la inspira */
