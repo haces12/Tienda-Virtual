@@ -16,6 +16,19 @@ como sitio estático, así que funciona en GitHub Pages sin servidor.
 -  Vídeo grande de cierre antes del pie, que solo se descarga al llegar a él.
 -  Clic en la foto de un producto: ficha completa. El botón «Vista rápida» abre
    la ventana con galería sin salir de la página.
+-  Titular que dice qué se vende y para quién, y un botón principal claro
+   («Ver las 83 piezas»).
+-  Garantías (envío, devoluciones y pago) justo debajo de la portada y junto
+   al catálogo.
+-  Rebajas y últimas unidades en una fila propia, y filtro «Rebajas».
+-  Buscador de tres preguntas (para quién, qué y cuánto) que propone hasta
+   tres piezas.
+-  Valoración con estrellas en cada tarjeta. «Añadir a la bolsa» mete el
+   producto directamente; «Elegir talla/correa» abre la vista rápida.
+-  En el móvil la colección aparece justo después de la portada.
+-  Preguntas frecuentes.
+-  SEO: enlace canónico, Open Graph, tarjeta de Twitter, datos estructurados
+   (tienda, producto y preguntas frecuentes) y `llms.txt` para asistentes de IA.
 -  Compra por sección: Mujer, Hombre, Relojes, Accesorios y Tecnología.
 -  Lookbook de invierno: 8 fotos en blanco y negro que pasan en horizontal al
    bajar (en móvil se deslizan con el dedo); cada una lleva a su sección.

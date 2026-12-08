@@ -1,0 +1,21 @@
+# Vitrina
+
+> Tienda online de demostración: ropa de mujer y hombre, relojes, accesorios y tecnología, 83 piezas elegidas una a una. Envío gratis desde $50.00 (si no, $5.99), entrega en 2 a 4 días laborables y 30 días para devolver con recogida gratuita. El pago es simulado: no se realiza ningún cobro.
+
+Precios en dólares (USD). El catálogo viene de DummyJSON. Cada producto tiene su ficha con fotos, precio final, stock, valoración y opiniones.
+
+## Páginas principales
+
+- [Inicio y colección completa](https://haces12.github.io/Tienda-Virtual/): portada, rebajas, buscador de 3 preguntas, catálogo con filtros (Mujer, Hombre, Relojes, Accesorios, Tecnología, Novedades, Rebajas, Edición limitada) y preguntas frecuentes.
+- [Favoritos](https://haces12.github.io/Tienda-Virtual/favoritos/): piezas guardadas en este navegador.
+- Fichas de producto: https://haces12.github.io/Tienda-Virtual/producto/{id}/ (por ejemplo, [Reloj con correa de piel marrón](https://haces12.github.io/Tienda-Virtual/producto/93/)).
+
+## Cómo comprar
+
+- Ropa y calzado piden talla (XS a XL; calzado del 37 al 44). Los relojes piden correa: original, cuero negro o malla de acero, al mismo precio.
+- La bolsa se guarda en el navegador. El pago es una demostración y no cobra nada.
+
+## Políticas
+
+- Envío: gratis desde $50.00; por debajo, $5.99. Entrega en 2 a 4 días laborables.
+- Devoluciones: 30 días, recogida sin coste mientras conserve la etiqueta.

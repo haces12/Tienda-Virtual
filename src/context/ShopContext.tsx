@@ -3,7 +3,7 @@
 import { createContext, useContext, useMemo, useState } from 'react';
 import type { Product } from '@/data/products';
 
-export type Filter = 'all' | 'new' | 'limited' | Product['group'];
+export type Filter = 'all' | 'new' | 'sale' | 'limited' | Product['group'];
 
 type ShopContextValue = {
   products: Product[];

@@ -165,8 +165,8 @@ export type Film = { src: string; srcSmall: string; poster: string; credit: stri
 
 const pexels = (id: number, slug = `pexels-photo-${id}`): Film => ({
   src: `https://videos.pexels.com/video-files/${id}/${id}-hd_1366_720_25fps.mp4`,
-  srcSmall: `https://videos.pexels.com/video-files/${id}/${id}-sd_960_506_25fps.mp4`,
-  poster: `https://images.pexels.com/videos/${id}/${slug}.jpeg?auto=compress&w=1600`,
+  srcSmall: `https://videos.pexels.com/video-files/${id}/${id}-sd_640_338_25fps.mp4`,
+  poster: `https://images.pexels.com/videos/${id}/${slug}.jpeg?auto=compress&w=1280`,
   credit: 'cottonbro studio',
 });
 
