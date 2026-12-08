@@ -122,7 +122,7 @@ function SwipeLookbook() {
       </div>
       <ul
         role="list"
-        className="no-scrollbar mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 md:scroll-px-8 md:px-8"
+        className="no-scrollbar relative mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 md:scroll-px-8 md:px-8"
       >
         {LOOKBOOK.map((look, i) => (
           <li key={look.id} className="snap-start">

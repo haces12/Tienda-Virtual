@@ -60,6 +60,8 @@
     scroll-padding-top: 88px;
   }
   body {
+    /* Nada puede ensanchar la página. clip (y no hidden) para no romper position: sticky */
+    overflow-x: clip;
     background: var(--paper);
     color: var(--ink);
     font-family: var(--font-sans);
