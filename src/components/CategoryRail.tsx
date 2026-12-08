@@ -14,7 +14,7 @@ export function CategoryRail() {
       <h2 id="secciones-titulo" className="serif text-[1.75rem] tracking-[-0.01em]">
         Por sección
       </h2>
-      <ul role="list" className="no-scrollbar -mx-5 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 md:mx-0 md:grid md:grid-cols-5 md:gap-4 md:overflow-visible md:px-0">
+      <ul role="list" className="no-scrollbar relative -mx-5 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 md:mx-0 md:grid md:grid-cols-5 md:gap-4 md:overflow-visible md:px-0">
         {GROUP_ORDER.map((g) => {
           const cover = products.find((p) => p.id === GROUPS[g].cover);
           const count = products.filter((p) => p.group === g).length;

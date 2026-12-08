@@ -156,7 +156,7 @@ export function Header() {
           </div>
         </div>
 
-        <nav aria-label="Secciones" className="no-scrollbar overflow-x-auto border-t border-line lg:hidden">
+        <nav aria-label="Secciones" className="no-scrollbar relative overflow-x-auto border-t border-line lg:hidden">
           <ul className="flex items-center gap-6 px-5 md:px-8">{nav}</ul>
         </nav>
       </header>

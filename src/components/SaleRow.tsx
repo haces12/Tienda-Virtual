@@ -62,7 +62,7 @@ export function SaleRow() {
       <ul
         ref={rail}
         role="list"
-        className="no-scrollbar -mx-5 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 md:mx-0 md:scroll-px-0 md:px-0 lg:gap-6"
+        className="no-scrollbar relative -mx-5 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 md:mx-0 md:scroll-px-0 md:px-0 lg:gap-6"
       >
         {items.map((p) => (
           <li key={p.id} className="w-[46vw] shrink-0 snap-start sm:w-[31vw] lg:w-[calc((100%-4.5rem)/4.25)]">

@@ -157,7 +157,7 @@ export function Catalog() {
 
       {/* Filtros: la pastilla oscura viaja de uno a otro */}
       <LayoutGroup id="filtros">
-        <div className="no-scrollbar -mx-5 mt-10 overflow-x-auto px-5 md:mx-0 md:px-0">
+        <div className="no-scrollbar relative -mx-5 mt-10 overflow-x-auto px-5 md:mx-0 md:px-0">
           <ul role="list" aria-label="Filtrar la colección" className="flex w-max gap-1 border-b border-line pb-3 md:w-auto md:flex-wrap">
             {FILTERS.map((f) => {
               const active = filter === f.value;
