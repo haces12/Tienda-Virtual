@@ -5,14 +5,15 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { preload } from 'react-dom';
 import { AnimatePresence, motion, useIsPresent, useReducedMotion, useScroll, useTransform, type Variants } from 'motion/react';
-import { Pause, Play } from 'lucide-react';
+import { Check, Pause, Play } from 'lucide-react';
 import { useShop } from '@/context/ShopContext';
 import { SCENES, SHOP, unsplash, type Scene } from '@/data/products';
 import { EASE_OUT, money } from '@/lib/format';
 import { useMedia } from '@/lib/useMedia';
 import { AddButton } from './AddButton';
 
-const lines = ['Piezas', 'para', 'quedarse.'];
+// El titular dice qué se vende y para quién; la frase de marca pasa al texto de apoyo
+const lines = ['Ropa, relojes', 'y accesorios para', 'mujer y hombre.'];
 
 const container: Variants = {
   hidden: {},
@@ -109,6 +110,7 @@ export function Hero() {
   const goTo = (i: number) => setStep((s) => s + ((i - (s % SCENES.length) + SCENES.length) % SCENES.length));
 
   // Deja lista la imagen de la escena siguiente para que el fundido no se vea vacío
+  preload(SCENES[0].kind === 'video' ? SCENES[0].poster : unsplash(SCENES[0].src, 2000), { as: 'image', fetchPriority: 'high' });
   const upcoming = SCENES[(index + 1) % SCENES.length];
   preload(upcoming.kind === 'video' ? upcoming.poster : unsplash(upcoming.src, 2000), { as: 'image' });
 
@@ -149,7 +151,7 @@ export function Hero() {
         {/* Velo para que el texto blanco se lea sobre cualquier fotograma */}
         <div
           aria-hidden
-          className="absolute inset-0 bg-[linear-gradient(to_top,rgb(10_14_12/0.78)_0%,rgb(10_14_12/0.25)_45%,rgb(10_14_12/0.05)_70%),linear-gradient(to_right,rgb(10_14_12/0.45),transparent_55%)]"
+          className="absolute inset-0 bg-[linear-gradient(to_top,rgb(10_14_12/0.78)_0%,rgb(10_14_12/0.25)_45%,rgb(10_14_12/0.05)_70%),linear-gradient(to_right,rgb(10_14_12/0.45),transparent_55%),radial-gradient(ellipse_70%_60%_at_0%_100%,rgb(10_14_12/0.55),transparent)]"
         />
       </motion.div>
 
@@ -165,7 +167,7 @@ export function Hero() {
             <motion.p variants={fade} className="mb-5 text-[0.9375rem] text-white/80">
               Colección de invierno 2026
             </motion.p>
-            <h1 id="portada-titulo" className="serif text-[clamp(3.5rem,8vw,7.5rem)] leading-[0.92] tracking-[-0.025em]">
+            <h1 id="portada-titulo" className="serif text-[clamp(2.75rem,5.6vw,5.75rem)] leading-[0.95] tracking-[-0.025em]">
               {lines.map((text) => (
                 <span key={text} className="block overflow-hidden pb-[0.06em]">
                   <motion.span variants={line} className="block">
@@ -175,18 +177,18 @@ export function Hero() {
               ))}
             </h1>
             <motion.p variants={fade} className="mt-6 max-w-[36ch] text-[1.0625rem] leading-relaxed text-white/85 md:text-[1.125rem]">
-              Ropa, relojes, accesorios y tecnología elegidos uno a uno. Precios sin sorpresas y 30 días para devolver.
+              Piezas para quedarse, elegidas una a una. Precios sin sorpresas, envío gratis desde $50 y 30 días para devolver.
             </motion.p>
-            <motion.div variants={fade} className="mt-8 flex flex-wrap gap-3">
+            <motion.div variants={fade} className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
               <Link
                 href="/#coleccion"
                 onClick={(e) => {
                   e.preventDefault();
                   setFilter('all', true);
                 }}
-                className="btn bg-[#f4f5f1] text-[#16201b] transition-[background-color,transform] duration-200 hover:bg-white active:scale-[0.97]"
+                className="btn min-h-14 bg-white px-8 text-[1rem] text-[#16201b] shadow-[0_12px_32px_-12px_rgb(0_0_0/0.7)] transition-[background-color,transform] duration-200 hover:bg-[#eef1ec] active:scale-[0.97]"
               >
-                Ver la colección
+                Ver las {products.length} piezas
               </Link>
               <Link
                 href="/#coleccion"
@@ -194,9 +196,9 @@ export function Hero() {
                   e.preventDefault();
                   setFilter('watches', true);
                 }}
-                className="btn text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.55)] transition-[box-shadow,transform] duration-200 hover:shadow-[inset_0_0_0_1px_#fff] active:scale-[0.97]"
+                className="inline-flex min-h-11 items-center text-[0.9375rem] text-white underline decoration-white/50 underline-offset-[6px] transition-[text-decoration-color] duration-200 hover:decoration-white"
               >
-                Relojes
+                O ve directo a relojes
               </Link>
             </motion.div>
           </div>
@@ -219,6 +221,10 @@ export function Hero() {
                     {featured.title}
                   </Link>
                 </h2>
+                <p className="mt-1.5 flex items-center gap-1.5 text-[0.8125rem] text-muted">
+                  <Check size={14} strokeWidth={2} aria-hidden className="shrink-0 text-brass" />
+                  Envío gratis y 30 días para devolver incluidos.
+                </p>
                 <div className="mt-3 flex items-center justify-between gap-3">
                   <span className="tabular-nums">{money(featured.price)}</span>
                   <AddButton product={featured} compact />

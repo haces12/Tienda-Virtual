@@ -2,10 +2,10 @@
 
 import { useDeferredValue, useMemo, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
-import { ChevronDown, Search, X } from 'lucide-react';
+import { ChevronDown, RotateCcw, Search, Truck, X } from 'lucide-react';
 import { useShop, type Filter } from '@/context/ShopContext';
 import { GROUPS, GROUP_ORDER, SHOP, type Product } from '@/data/products';
-import { EASE_OUT, plural } from '@/lib/format';
+import { EASE_OUT, money, plural } from '@/lib/format';
 import { ProductCard } from './ProductCard';
 
 type Sort = 'featured' | 'new' | 'price-asc' | 'price-desc' | 'rating';
@@ -21,6 +21,7 @@ const SORTS: { value: Sort; label: string }[] = [
 const FILTERS: { value: Filter; label: string }[] = [
   { value: 'all', label: 'Todo' },
   { value: 'new', label: 'Novedades' },
+  { value: 'sale', label: 'Rebajas' },
   ...GROUP_ORDER.map((g) => ({ value: g as Filter, label: GROUPS[g].name })),
   { value: 'limited', label: 'Edición limitada' },
 ];
@@ -30,6 +31,7 @@ const FIRST_PAGE_WITH_FEATURES = 14;
 function matches(p: Product, filter: Filter) {
   if (filter === 'all') return true;
   if (filter === 'new') return p.isNew;
+  if (filter === 'sale') return p.discount > 0;
   if (filter === 'limited') return p.limited;
   return p.group === filter;
 }
@@ -87,7 +89,7 @@ export function Catalog() {
   };
 
   return (
-    <section id="coleccion" aria-labelledby="coleccion-titulo" className="mx-auto max-w-[1440px] px-5 py-20 md:px-8 lg:py-28">
+    <section id="coleccion" aria-labelledby="coleccion-titulo" className="mx-auto max-w-[1440px] px-5 pb-20 pt-12 md:px-8 md:pt-20 lg:py-28">
       <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h2 id="coleccion-titulo" className="serif text-[clamp(2.25rem,4.6vw,3.75rem)] leading-[1] tracking-[-0.02em]">
@@ -99,8 +101,8 @@ export function Catalog() {
           </p>
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="relative min-w-0 flex-1 sm:flex-none">
             <label htmlFor="buscar" className="sr-only">
               Buscar en la colección
             </label>
@@ -113,7 +115,7 @@ export function Catalog() {
                 setQuery(e.target.value);
                 setPages(1);
               }}
-              placeholder="Buscar: reloj, vestido, iPhone…"
+              placeholder="Buscar: reloj, bolso…"
               autoComplete="off"
               className="h-12 w-full rounded-full border border-line bg-transparent pl-11 pr-11 text-[1rem] placeholder:text-muted/80 transition-colors duration-200 focus:border-ink focus:outline-none sm:w-72 [&::-webkit-search-cancel-button]:hidden"
             />
@@ -140,7 +142,7 @@ export function Catalog() {
                 setSort(e.target.value as Sort);
                 setPages(1);
               }}
-              className="h-12 w-full appearance-none rounded-full border border-line bg-paper pl-5 pr-11 text-[0.9375rem] transition-colors duration-200 focus:border-ink focus:outline-none sm:w-auto"
+              className="h-12 w-[8.5rem] appearance-none truncate rounded-full border border-line bg-paper pl-5 pr-10 text-[0.9375rem] transition-colors duration-200 focus:border-ink focus:outline-none sm:w-auto"
             >
               {SORTS.map((s) => (
                 <option key={s.value} value={s.value}>
@@ -177,7 +179,7 @@ export function Catalog() {
                       />
                     )}
                     <span className="relative">{f.label}</span>
-                    <span className={`relative text-[0.75rem] tabular-nums ${active ? 'text-on-ink/70' : 'text-muted/80'}`}>
+                    <span className={`relative text-[0.75rem] tabular-nums ${active ? 'text-on-ink/75' : 'text-muted'}`}>
                       {counts[f.value]}
                     </span>
                   </button>
@@ -188,11 +190,24 @@ export function Catalog() {
         </div>
       </LayoutGroup>
 
-      <p className="mt-5 text-[0.875rem] text-muted" aria-live="polite">
-        {results.length
-          ? `Mostrando ${visible.length} de ${plural(results.length, 'pieza', 'piezas')}${q ? ` para «${deferredQuery.trim()}»` : ''}`
-          : ''}
-      </p>
+      <div className="mt-5 flex flex-col gap-2 text-[0.875rem] text-muted sm:flex-row sm:items-center sm:justify-between">
+        <p aria-live="polite">
+          {results.length
+            ? `Mostrando ${visible.length} de ${plural(results.length, 'pieza', 'piezas')}${q ? ` para «${deferredQuery.trim()}»` : ''}`
+            : ''}
+        </p>
+        {/* Las promesas de envío y devolución, también al lado de los productos */}
+        <p className="hidden flex-wrap items-center gap-x-4 gap-y-1 sm:flex">
+          <span className="inline-flex items-center gap-1.5">
+            <Truck size={15} strokeWidth={1.6} aria-hidden className="text-brass" />
+            Envío gratis desde {money(SHOP.freeShippingFrom)}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <RotateCcw size={15} strokeWidth={1.6} aria-hidden className="text-brass" />
+            30 días para devolver
+          </span>
+        </p>
+      </div>
 
       {results.length === 0 ? (
         <div className="mt-10 flex flex-col items-start gap-4 rounded-[4px] border border-dashed border-line p-10">

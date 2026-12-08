@@ -20,16 +20,21 @@ const items = [
   },
 ];
 
+/* Las tres promesas de la tienda, justo debajo de la portada: se leen antes de
+   empezar a mirar productos. En móvil solo el título, para no empujar el catálogo. */
 export function Assurance() {
   return (
-    <section aria-label="Compra con confianza" className="border-t border-line">
-      <ul role="list" className="mx-auto grid max-w-[1440px] gap-10 px-5 py-14 md:grid-cols-3 md:gap-8 md:px-8">
+    <section aria-label="Compra sin riesgo" className="border-b border-line">
+      <ul
+        role="list"
+        className="mx-auto grid max-w-[1440px] gap-x-8 gap-y-3 px-5 py-6 md:grid-cols-3 md:px-8 md:py-9"
+      >
         {items.map(({ icon: Icon, title, text }) => (
-          <li key={title} className="flex gap-4">
-            <Icon size={22} strokeWidth={1.5} aria-hidden className="mt-0.5 shrink-0 text-brass" />
+          <li key={title} className="flex gap-3 md:gap-4">
+            <Icon size={20} strokeWidth={1.5} aria-hidden className="mt-0.5 shrink-0 text-brass" />
             <div>
-              <h3 className="text-[1rem] font-medium">{title}</h3>
-              <p className="mt-1 max-w-[36ch] text-[0.9375rem] text-muted">{text}</p>
+              <h3 className="text-[0.9375rem] font-medium md:text-[1rem]">{title}</h3>
+              <p className="mt-1 hidden max-w-[40ch] text-[0.875rem] text-muted md:block">{text}</p>
             </div>
           </li>
         ))}

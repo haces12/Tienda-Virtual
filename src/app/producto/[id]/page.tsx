@@ -18,7 +18,9 @@ export async function generateMetadata({ params }: PageProps<"/producto/[id]">):
   return {
     title: product.title,
     description: product.description,
-    openGraph: { images: product.images.slice(0, 1) },
+    alternates: { canonical: `/producto/${product.id}/` },
+    openGraph: { type: "website", title: product.title, description: product.description, images: product.images.slice(0, 1) },
+    twitter: { card: "summary_large_image", title: product.title, description: product.description, images: product.images.slice(0, 1) },
   };
 }
 
@@ -30,5 +32,34 @@ export default async function ProductPage({ params }: PageProps<"/producto/[id]"
 
   const related = products.filter((p) => p.group === product.group && p.id !== product.id).slice(0, 4);
 
-  return <ProductDetail product={product} related={related} />;
+  // Precio, stock y valoraciones en el formato que entienden los buscadores
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.title,
+    description: product.description,
+    image: product.images,
+    sku: String(product.id),
+    ...(product.brand && { brand: { "@type": "Brand", name: product.brand } }),
+    ...(product.reviews.length > 0 && {
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: Math.round(product.rating * 10) / 10,
+        reviewCount: product.reviews.length,
+      },
+    }),
+    offers: {
+      "@type": "Offer",
+      price: product.price.toFixed(2),
+      priceCurrency: "USD",
+      availability: product.soldOut ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+    },
+  };
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <ProductDetail product={product} related={related} />
+    </>
+  );
 }

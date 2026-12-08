@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { Eye } from 'lucide-react';
+import { Eye, Star } from 'lucide-react';
 import { useShop } from '@/context/ShopContext';
 import type { Product } from '@/data/products';
 import { money } from '@/lib/format';
@@ -38,7 +38,7 @@ export function ProductCard({ product, feature = false }: { product: Product; fe
               alt=""
               fill
               sizes={feature ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw'}
-              className={`object-contain opacity-0 transition-[opacity,transform] duration-500 ease-[var(--ease-out-strong)] group-hover:scale-[1.03] group-hover:opacity-100 ${
+              className={`hidden object-contain opacity-0 transition-[opacity,transform] [@media(hover:hover)_and_(pointer:fine)]:block duration-500 ease-[var(--ease-out-strong)] group-hover:scale-[1.03] group-hover:opacity-100 ${
                 feature ? 'p-10 lg:p-16' : 'p-6 md:p-8'
               }`}
             />
@@ -74,6 +74,19 @@ export function ProductCard({ product, feature = false }: { product: Product; fe
             {product.title}
           </Link>
         </h3>
+        {product.rating > 0 && (
+          <p className="flex items-center gap-1 text-[0.8125rem] text-muted">
+            <Star size={13} strokeWidth={1.4} aria-hidden className="fill-brass text-brass" />
+            <span className="sr-only">Valoración: </span>
+            <span className="tabular-nums text-ink">{(Math.round(product.rating * 10) / 10).toLocaleString('es')}</span>
+            <span className="sr-only"> de 5</span>
+            {product.reviews.length > 0 && (
+              <span>
+                ({product.reviews.length} {product.reviews.length === 1 ? 'opinión' : 'opiniones'})
+              </span>
+            )}
+          </p>
+        )}
         <p className="mt-1 flex items-baseline gap-2 tabular-nums">
           <span className={product.listPrice ? 'text-[#9a3b2a] dark:text-[#e79a84]' : ''}>{money(product.price)}</span>
           {product.listPrice && (

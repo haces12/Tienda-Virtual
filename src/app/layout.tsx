@@ -23,13 +23,53 @@ const hanken = Hanken_Grotesk({
   display: "swap",
 });
 
+// Dirección pública de la tienda (GitHub Pages), para enlaces canónicos y vistas previas
+const SITE_URL = `${process.env.SITE_ORIGIN ?? "https://haces12.github.io"}${process.env.PAGES_BASE_PATH ?? ""}/`;
+const DESCRIPTION =
+  "Ropa de mujer y hombre, relojes, accesorios y tecnología elegidos uno a uno. Envío gratis desde $50 y 30 días para devolver.";
+const SHARE_IMAGE = {
+  url: "https://images.unsplash.com/photo-1654536118851-7dc3b1875f7e?auto=format&fit=crop&w=1200&h=630&q=80",
+  width: 1200,
+  height: 630,
+  alt: "Mujer con abrigo negro largo caminando sobre un suelo de damero",
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Vitrina · Ropa, relojes y accesorios",
     template: "%s · Vitrina",
   },
-  description:
-    "Ropa de mujer y hombre, relojes, accesorios y tecnología elegidos uno a uno. Envío gratis desde $50 y 30 días para devolver.",
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    locale: "es_ES",
+    siteName: "Vitrina",
+    title: "Vitrina · Ropa, relojes y accesorios",
+    description: DESCRIPTION,
+    images: [SHARE_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Vitrina · Ropa, relojes y accesorios",
+    description: DESCRIPTION,
+    images: [SHARE_IMAGE.url],
+  },
+};
+
+// Quién es la tienda, para buscadores y asistentes
+const storeJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "OnlineStore",
+  name: "Vitrina",
+  url: SITE_URL,
+  description: DESCRIPTION,
+  hasMerchantReturnPolicy: {
+    "@type": "MerchantReturnPolicy",
+    merchantReturnDays: 30,
+    returnFees: "https://schema.org/FreeReturn",
+    returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+  },
 };
 
 export const viewport: Viewport = {
@@ -49,6 +89,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="es" className={`${bodoni.variable} ${hanken.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd).replace(/</g, "\\u003c") }}
+        />
       </head>
       <body className="min-h-dvh">
         <Providers products={products}>
